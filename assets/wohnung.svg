@@ -83,14 +83,14 @@
   <!-- Zimmer 3 -->
   <polygon points="420,72 612,72 636,300 420,264" fill="url(#laminat)"/>
   <!-- Vorplatz -->
-  <polygon points="36,192 420,192 420,264 324,264 324,444 144,444 144,252 36,252" fill="url(#parkett)"/>
+  <polygon points="36,192 420,192 420,264 216,264 216,444 144,444 144,252 36,252" fill="url(#parkett)"/>
   <!-- WC, Bad -->
   <rect x="36" y="252" width="108" height="72" fill="url(#plaettliHell)"/>
   <rect x="36" y="324" width="108" height="120" fill="url(#plaettliHell)"/>
   <!-- Kueche -->
   <rect x="36" y="444" width="180" height="180" fill="url(#plaettli)"/>
   <!-- Wohnen/Essen -->
-  <polygon points="324,264 420,264 636,300 612,624 216,624 216,444 324,444" fill="url(#parkett)"/>
+  <polygon points="216,264 420,264 636,300 612,624 216,624" fill="url(#parkett)"/>
   <!-- Balkon -->
   <rect x="408" y="624" width="192" height="108" fill="url(#balkon)"/>
 
@@ -101,7 +101,7 @@
     <path d="M408 624 H36 V0"/>
     <!-- Innen -->
     <path d="M216 0 V192 M420 0 V264 M36 192 H420 M420 264 L636 300 M420 72 H612"/>
-    <path d="M36 252 H144 V444 M36 324 H144 M36 444 H324 V264 H420 M216 444 V624"/>
+    <path d="M36 252 H144 V444 M36 324 H144 M36 444 H216 M216 264 V624 M216 264 H420"/>
   </g>
   <!-- Balkon-Gelaender mit Katzennetz -->
   <rect x="408" y="624" width="192" height="108" fill="url(#netz)"/>
@@ -128,7 +128,7 @@
     <!-- Kueche <-> Wohnen -->
     <rect x="210" y="476" width="12" height="54" fill="#d99b55"/>
     <!-- Vorplatz <-> Wohnen -->
-    <rect x="336" y="258" width="66" height="12" fill="#d99b55"/>
+    <rect x="210" y="290" width="12" height="58" fill="#d99b55"/>
     <!-- Balkontuer -->
     <rect x="456" y="618" width="62" height="12" fill="#cfe6ef" stroke="#3a2a22" stroke-width="2"/>
     <!-- Fenster -->
@@ -192,27 +192,29 @@
 
   <!-- ============ ZIMMER 3: SCHLAFZIMMER ============ -->
   <g>
-    <!-- Schrank -->
-    <rect class="ol" x="426" y="86" width="30" height="160" fill="#f6f2ea"/>
-    <rect x="426" y="166" width="30" height="80" fill="#e1c49c" class="ol"/>
-    <!-- Bett -->
-    <rect class="ol" x="486" y="94" width="112" height="134" rx="5" fill="#f2eee8"/>
-    <rect x="492" y="100" width="100" height="124" rx="3" fill="#a8d2e6"/>
-    <rect class="thin" x="498" y="104" width="38" height="20" rx="6" fill="#ffffff"/>
-    <rect class="thin" x="548" y="104" width="38" height="20" rx="6" fill="#ffffff"/>
-    <path class="ol" d="M494 140 C520 128 540 150 562 136 C578 128 592 142 592 150 L590 218 C560 226 530 210 496 220 Z" fill="#efe5d4"/>
-    <!-- Nachttische -->
-    <rect class="ol" x="466" y="96" width="18" height="18" fill="#efe3cf"/>
-    <rect class="ol" x="600" y="96" width="18" height="18" fill="#efe3cf"/>
-    <circle cx="475" cy="105" r="6" fill="#fff" class="thin"/>
-    <circle cx="609" cy="105" r="6" fill="#fff" class="thin"/>
+    <!-- Schiebetuerenschrank an der unteren Wand -->
+    <g transform="rotate(9.5 515 264)">
+      <rect class="ol" x="440" y="252" width="150" height="24" fill="#f6f2ea"/>
+      <rect class="ol" x="515" y="252" width="75" height="24" fill="#e1c49c"/>
+    </g>
+    <!-- Bett: Kopfteil an der rechten Wand, Fenster links davon -->
+    <rect class="ol" x="476" y="108" width="128" height="100" rx="5" fill="#f2eee8"/>
+    <rect class="ol" x="596" y="104" width="10" height="108" rx="3" fill="#e7e0d6"/>
+    <rect x="482" y="114" width="110" height="88" rx="3" fill="#a8d2e6"/>
+    <rect class="thin" x="566" y="116" width="24" height="38" rx="7" fill="#ffffff"/>
+    <rect class="thin" x="566" y="162" width="24" height="38" rx="7" fill="#ffffff"/>
+    <path class="ol" d="M484 118 C500 112 516 126 534 116 C548 110 560 120 560 128 L558 198 C536 206 512 192 486 200 Z" fill="#efe5d4"/>
+    <!-- Nachttische mit Lampen -->
+    <rect class="ol" x="582" y="84" width="20" height="18" fill="#efe3cf"/>
+    <rect class="ol" x="588" y="214" width="20" height="18" fill="#efe3cf"/>
+    <circle cx="592" cy="93" r="6" fill="#fff" class="thin"/>
+    <circle cx="598" cy="223" r="6" fill="#fff" class="thin"/>
   </g>
 
   <!-- ============ VORPLATZ ============ -->
   <g>
-    <rect class="ol" x="228" y="286" width="48" height="112" fill="#f6efe2"/>
-    <path d="M252 286 V398" stroke="#3a2a22" stroke-width="2"/>
-    <circle cx="248" cy="342" r="2.5" fill="#3a2a22"/><circle cx="256" cy="342" r="2.5" fill="#3a2a22"/>
+    <!-- Fussmatte am Eingang -->
+    <rect class="thin" x="44" y="206" width="20" height="34" rx="3" fill="#8a6a55"/>
   </g>
 
   <!-- ============ WC ============ -->
@@ -325,12 +327,12 @@
     <rect class="ol" x="346" y="568" width="26" height="30" rx="3" fill="#e0b27b"/>
     <path d="M350 576 H368 M350 586 H368" stroke="#3a2a22" stroke-width="2"/>
     <!-- TV-Moebel + Fernseher -->
-    <rect class="ol" x="330" y="308" width="24" height="96" fill="#ffffff"/>
-    <rect x="330" y="308" width="6" height="96" fill="#d9a86c"/>
-    <rect class="ol" x="350" y="316" width="7" height="80" fill="#1f1f22"/>
+    <rect class="ol" x="222" y="356" width="24" height="92" fill="#ffffff"/>
+    <rect x="222" y="356" width="6" height="92" fill="#d9a86c"/>
+    <rect class="ol" x="242" y="362" width="7" height="80" fill="#1f1f22"/>
     <!-- Saugroboter -->
-    <circle class="ol" cx="348" cy="290" r="12" fill="#f4f4f4"/>
-    <circle cx="348" cy="290" r="3" fill="#6fc3ff"/>
+    <circle class="ol" cx="300" cy="284" r="12" fill="#f4f4f4"/>
+    <circle cx="300" cy="284" r="3" fill="#6fc3ff"/>
     <!-- Spielkueche + Grill -->
     <rect class="ol" x="226" y="452" width="40" height="22" fill="#ffffff"/>
     <circle cx="236" cy="463" r="5" fill="#e74c3c"/><circle cx="252" cy="463" r="5" fill="#f4c542"/>
@@ -367,8 +369,8 @@
   <g>
     <g transform="translate(126 156)"><rect class="lblbg" x="-36" y="-14" width="72" height="22" rx="11"/><text class="lbl" y="2">Klavier</text></g>
     <g transform="translate(266 160)"><rect class="lblbg" x="-36" y="-14" width="72" height="22" rx="11"/><text class="lbl" y="2">Kinder</text></g>
-    <g transform="translate(540 250)"><rect class="lblbg" x="-38" y="-14" width="76" height="22" rx="11"/><text class="lbl" y="2">Schlafen</text></g>
-    <g transform="translate(200 230)"><rect class="lblbg" x="-42" y="-14" width="84" height="22" rx="11"/><text class="lbl" y="2">Vorplatz</text></g>
+    <g transform="translate(520 232)"><rect class="lblbg" x="-38" y="-14" width="76" height="22" rx="11"/><text class="lbl" y="2">Schlafen</text></g>
+    <g transform="translate(290 228)"><rect class="lblbg" x="-42" y="-14" width="84" height="22" rx="11"/><text class="lbl" y="2">Vorplatz</text></g>
     <g transform="translate(90 316)"><rect class="lblbg" x="-24" y="-12" width="48" height="20" rx="10"/><text class="lbl" y="3" font-size="13">WC</text></g>
     <g transform="translate(110 376)"><rect class="lblbg" x="-24" y="-12" width="48" height="20" rx="10"/><text class="lbl" y="3" font-size="13">Bad</text></g>
     <g transform="translate(110 546)"><rect class="lblbg" x="-34" y="-14" width="68" height="22" rx="11"/><text class="lbl" y="2">Küche</text></g>

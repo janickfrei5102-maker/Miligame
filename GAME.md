@@ -103,7 +103,6 @@ Grundlage sind Fotos der Wohnung. Welches der drei Zimmer (1, 2, 3) Klavierzimme
 
 - Kinderbett mit vielen Plüschtieren, darunter mehrere Pandas.
 - Laufgitter mit Panda-Muster.
-- Höhle aus einer grauen Decke über einem Wäscheständer.
 - Ein pinker und ein violetter Ballon.
 - Weisse Kommode, Panda-Poster, Spielzeug-Xylophon.
 - Graublaue Vorhänge, Fenster mit Lamellenstoren.
@@ -198,7 +197,7 @@ Die meisten verbotenen Plätze gehören der Tochter. Sie hasst es, wenn Mili sic
 | kleiner lila Puppenwagen | Tochter | Wohnzimmer |
 | Wäschekorb, wenn die Tochter darin spielen will | Tochter | Wohnzimmer |
 | Spielküche | Tochter | Wohnzimmer |
-| Kinderbett, Deckenhöhle | Tochter | Kinderzimmer |
+| Kinderbett | Tochter | Kinderzimmer |
 | Spülbecken, Esstisch, Arbeitsfläche | Mutter | Küche, Essbereich |
 | frisch gefaltete Wäsche | Mutter | Sofa |
 
@@ -215,7 +214,7 @@ Der Nervpegel der Mutter hat Stufen, die man ihr ansieht:
 |---|---|
 | entspannt | macht ihre Tätigkeit, schiebt Mili höchstens sanft weg |
 | genervt | schimpft, seufzt laut, scheucht Mili vom Tisch |
-| wütend | unterbricht ihre Tätigkeit und jagt Mili. Erwischt sie Mili, sperrt sie sie ins Klavierzimmer und schliesst die Tür. Mili muss sich verstecken: unter dem Bett, in der Haifischhöhle, in der Deckenhöhle. |
+| wütend | unterbricht ihre Tätigkeit und jagt Mili. Erwischt sie Mili, sperrt sie sie ins Klavierzimmer und schliesst die Tür. Mili muss sich verstecken: im Katzenhaus unter der Haifischhöhle oder in der Höhle am Kratzbaum. |
 | rastet aus | packt Mili und wirft sie hinaus ins Treppenhaus oder auf den Balkon. Mili hasst draussen. Runde verloren. |
 
 Der Rauswurf ist der Moment, in dem Milis Abneigung gegen draussen zählt. Die Kamera zeigt Mili entsetzt vor der geschlossenen Tür.
@@ -261,7 +260,7 @@ Die Tochter spielt meistens im Wohnzimmer und selten im Kinderzimmer.
 | Im Wäschekorb spielen | pinker Wäschekorb | vorher selbst in den Korb kriechen |
 | Bilderbuch anschauen | Sofa | sich auf das Buch legen |
 | Essen (mit der Mutter) | Hochstuhl am Esstisch | auf den Tisch springen, über den Tisch laufen, Essen und Becher herunterwerfen |
-| Plüschtiere und Deckenhöhle | Kinderzimmer (selten) | in die Höhle kriechen, Plüschtiere wegtragen |
+| Plüschtiere | Kinderzimmer (selten) | sich auf die Plüschtiere legen, Plüschtiere wegtragen |
 | Klavier klimpern | Klavierzimmer (selten) | auf die Tasten springen |
 | Schlafen | Kinderbett (Abend, Nacht) | ins Bett springen, über das Kind laufen |
 
@@ -317,7 +316,7 @@ Mili muss regelmässig aufs Katzenklo im Klavierzimmer. Ein Kotdrang-Balken fül
 - Technik: three.js im Browser. Die Wohnung ist aus Grundformen gebaut (`src/wohnung.js`), Mili ebenso (`src/mili.js`).
 - Ansicht: schräg von oben auf die Wohnung, Wände als Schnitt auf 1.3 m Höhe, damit man in alle Räume sieht.
 - Massstab: Wände und Räume folgen dem technischen Grundriss in Metern. Die Möbel stehen dort, wo sie auf den Fotos zu sehen sind.
-- Mili wird im Spiel 1.6-fach vergrössert, damit sie auf dem Handy gut sichtbar ist.
+- Mili wird im Spiel 1.15-fach vergrössert, damit sie auf dem Handy erkennbar bleibt und trotzdem Platz in der Wohnung hat.
 - Ton: Das Spiel soll vor allem lustig sein. Situationskomik, übertriebene Reaktionen und Milis Abscheu vor draussen tragen den Humor.
 
 ## Plattform

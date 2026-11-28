@@ -12,8 +12,8 @@ const W = {
   gehen: 1.7,
   rennen: 3.0,
   zoomies: 5.0,
-  miliHoehe: 0.42,
-  miliRadius: 0.14,
+  miliHoehe: 0.32,
+  miliRadius: 0.11,
   uhrTempo: 1 / 60, // 1 s Spielzeit = 1 Minute auf der Uhr
   kloRate: 100 / 150, // Kotdrang voll nach 2.5 Minuten
   energieVerlust: 2.5,
@@ -31,7 +31,6 @@ const KISTEN = [
 const VERSTECKE = [
   { name: 'Katzenhaus', x: 7.25, z: 9.45, y: 0.05 },
   { name: 'Kratzbaumhöhle', x: 7.05, z: 10.05, y: 0.33 },
-  { name: 'Deckenhöhle', x: 3.45, z: 3.25, y: 0.02, besitzer: 'tochter' },
 ];
 const FENSTER = [
   [5.3, 10.2, 0], [6.3, 10.2, 0], [0.1, 11.75, 0.94], [5.15, 0.4, 0.55], [1.3, 0.3, 0.4], [3.3, 11.6, 0.76], [8.3, 2.9, 0.48],
@@ -206,7 +205,7 @@ export class Spiel {
       m.zustand = 'erschoepft';
       m.timer = 6;
       this.hud.melde('Mili ist erschöpft eingeschlafen');
-      this.fx?.zzz?.(this.mili, 0.8);
+      this.fx?.zzz?.(this.mili, 0.55);
     }
     this.eingabe.zeigeZoomies(m.energie >= 100 && m.zoomies <= 0 && m.zustand === 'frei');
     if (ein.zoomies && m.energie >= 100 && m.zustand === 'frei') {
@@ -256,7 +255,7 @@ export class Spiel {
         // wird geschuettelt: Aktion = festkrallen
         if (ein.aktion) {
           m.festhalten = Math.min(m.festhalten + 0.7, 8);
-          this.fx?.blase?.(this.mili, '!!', 0.9, 0.5);
+          this.fx?.blase?.(this.mili, '!!', 0.7, 0.5);
         }
         this.haltePlatz();
         return;
@@ -500,18 +499,18 @@ export class Spiel {
         m.ziel = k.f;
         m.yaw = k.f[1] > 10 ? 0 : Math.PI;
         if (k.f[1] > 6 && k.f[0] < 1) m.yaw = 0;
-        this.fx?.blase?.(this.mili, '♥', 1.0, 1.2);
+        this.fx?.blase?.(this.mili, '♥', 0.75, 1.2);
         break;
       case 'schlafen':
         m.zustand = 'schlafen';
         m.ziel = k.s;
-        this.fx?.zzz?.(this.mili, 0.7);
+        this.fx?.zzz?.(this.mili, 0.5);
         break;
       default:
         if (m.miauCd <= 0) {
           m.miauCd = 1.2;
           this.audio?.miau?.('normal');
-          this.fx?.blase?.(this.mili, 'Miau', 0.95, 0.9);
+          this.fx?.blase?.(this.mili, 'Miau', 0.72, 0.9);
           for (const N of Object.values(this.n)) {
             const q = N.huelle.position;
             const d = d2(m.pos.x, m.pos.z, q.x, q.z);
@@ -581,7 +580,7 @@ export class Spiel {
     this.m.energie = Math.min(100, this.m.energie + n * 0.7);
     if (text || n >= 8) {
       const p = (pos ?? this.m.pos).clone();
-      p.y += 0.9;
+      p.y += 0.7;
       this.fx?.punkte?.(p, `+${Math.round(n * mult)}`, mult > 1 ? '#ffb02e' : '#ffffff');
     }
     if (text) this.hud.melde(text, 1.5);
@@ -1084,7 +1083,7 @@ export class Spiel {
       if (m.ziel?.obj) m.ziel.obj.rotation.z = 0;
       this.verlassePlatz(true);
       this.hud.melde('Rausgeschüttelt!', 1.5);
-      this.fx?.blase?.(this.mili, '!?', 0.9, 0.8);
+      this.fx?.blase?.(this.mili, '!?', 0.7, 0.8);
       this.neueTaetigkeit(T, T.t);
     }
   }
@@ -1230,7 +1229,7 @@ export class Spiel {
     m.anim = 'entsetzt';
     this.audio?.verloren?.();
     this.audio?.schnurren?.(false);
-    this.fx?.blase?.(this.mili, '!!!', 0.9, 3);
+    this.fx?.blase?.(this.mili, '!!!', 0.7, 3);
     let rekord = 0;
     try {
       rekord = Number(localStorage.getItem('mili-rekord') || 0);
@@ -1380,7 +1379,7 @@ export class Spiel {
     const aspect = this.camera.aspect;
     let dist;
     if (z === 0) dist = aspect < 1 ? 26 : 20;
-    else dist = aspect < 1 ? 8.5 : 7;
+    else dist = aspect < 1 ? 7.4 : 6.2;
     const pitch = THREE.MathUtils.degToRad(z === 0 ? 62 : 55);
     const zielPos = new THREE.Vector3(ziel.x, ziel.y + Math.sin(pitch) * dist, ziel.z + Math.cos(pitch) * dist);
     if (z === 0) zielPos.set(3.75, Math.sin(pitch) * dist, 6.3 + Math.cos(pitch) * dist);

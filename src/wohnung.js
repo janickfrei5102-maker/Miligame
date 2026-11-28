@@ -1225,9 +1225,6 @@ export function buildWohnung() {
   // --- Zimmer 2: Kinderzimmer
   add(kinderbett(), 5.15, 1.2, 0);
   add(laufgitter(), 3.75, 1.3);
-  const hoehle = deckenhoehle();
-  hoehle.name = 'deckenhoehle';
-  add(hoehle, 3.45, 3.25);
   add(kommode(1.0, 0.9, 0.45), 2.88, 1.6, -90);
   add(spielzeugXylophon(), 5.35, 3.55, 90);
   add(ballon('#f0428f', 1.1), 4.55, 2.3);

@@ -64,7 +64,7 @@ export const TOCHTER = [
   { id: 'korb', name: 'spielt im Wäschekorb', zeiten: ['tag'], gewicht: 1, platz: 'waeschekorb', x: 6.55, z: 9.75, rot: 80, zustand: 'sitzen', pose: 'sitzen', sitz: 0.12, prop: 'korbleer' },
   { id: 'buch', name: 'schaut ein Bilderbuch an', zeiten: ['tag'], gewicht: 2, platz: 'sofa-sued', x: 7.05, z: 8.55, rot: SOFA_ROT, zustand: 'buch', pose: 'sitzen', sitz: 0.56, prop: 'buch' },
   { id: 'essen', name: 'isst', zeiten: ['morgen', 'tag'], gewicht: 2, platz: 'hochstuhl', x: 4.0, z: 10.55, rot: 90, zustand: 'essen', pose: 'sitzen', sitz: 0.49, gemeinsam: 'essen', ziel: [2.95, 10.9, 0.76, 0.75] },
-  { id: 'hoehle', name: 'spielt in der Deckenhöhle', zeiten: ['tag'], gewicht: 1, platz: 'kinderzimmer', x: 3.5, z: 3.55, rot: 180, zustand: 'spielen', pose: 'knien', ziel: [3.45, 3.25, 0, 0.5] },
+  { id: 'pluesch', name: 'spielt mit den Plüschtieren', zeiten: ['tag'], gewicht: 1, platz: 'kinderzimmer', x: 3.9, z: 3.1, rot: 0, zustand: 'spielen', pose: 'knien', ziel: [3.9, 3.45, 0, 0.45] },
   { id: 'klavier', name: 'klimpert auf dem Klavier', zeiten: ['tag'], gewicht: 0.5, platz: 'klavier', x: 0.95, z: 2.65, rot: 90, zustand: 'spielen', pose: 'stehen', ziel: [0.5, 2.65, 0.75, 0.5] },
   { id: 'schlafen', name: 'schläft', zeiten: ['abend', 'nacht'], gewicht: 1, platz: 'kinderbett', x: 5.15, z: 1.2, rot: 0, zustand: 'schlafen', pose: 'liegen', liege: 0.56, fuss: 0.62, decke: [0.8, 0.95], schlaeft: true, ziel: [5.15, 0.9, 0.55, 0.6] },
 ];

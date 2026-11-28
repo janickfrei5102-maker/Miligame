@@ -12,6 +12,7 @@ import { createEffects } from './effects.js';
 import { createAudio } from './audio.js';
 
 const params = new URLSearchParams(location.search);
+const MILI_SKALA = 1.15; // etwas groesser als real, damit sie am Handy erkennbar bleibt
 
 // Optionale Module (Animationen): fehlen sie, laeuft das Spiel mit einfachen Posen.
 async function optional(pfad) {
@@ -93,7 +94,7 @@ function neueRunde() {
   scene.add(extra);
   const gegen = erzeugeGegenstaende(scene, kollision);
   const mili = createMili();
-  mili.scale.setScalar(1.6);
+  mili.scale.setScalar(MILI_SKALA);
   extra.add(mili);
   spiel = new Spiel({
     scene, camera, wohnung, kollision, extra, mili,

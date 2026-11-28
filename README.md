@@ -14,7 +14,7 @@ https://janickfrei5102-maker.github.io/Miligame/
 
 1. Im Repository auf **Settings → Pages** gehen.
 2. Bei **Source** "Deploy from a branch" wählen.
-3. Bei **Branch** `ccr-7559a941-rpvl7h` und Ordner `/ (root)` wählen, dann **Save**.
+3. Bei **Branch** `main` und Ordner `/ (root)` wählen, dann **Save**.
 4. Nach ein bis zwei Minuten ist die Seite unter der Adresse oben erreichbar. Jeder neue Push auf diesen Branch aktualisiert sie automatisch.
 
 ### Lokal starten

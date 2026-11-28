@@ -129,21 +129,22 @@ const POSES = {
     let bob = 0;
     for (const [key, off] of [['fl', 0.25], ['fr', 0.75]]) {
       const u = (ph + off) % 1;
-      const SW = 0.42; // swing share of the cycle
+      const SW = 0.46; // swing share of the cycle (paw stays up a bit long)
       if (u < SW) {
         const s = u / SW;
         const lift = Math.sin(Math.PI * s);
         const reach = THREE.MathUtils.smoothstep(s, 0, 1);
-        const a1 = -0.45 + 0.85 * reach + 1.5 * lift; // upper arm swings forward and UP
-        const a2 = a1 + 0.2 - 1.9 * lift; // forearm hangs down from the raised elbow
+        // upper arm swings forward and UP (elbow rises above the shoulder at the peak)
+        const a1 = -0.5 + 1.0 * reach + 1.8 * lift;
+        const a2 = a1 + 0.2 - 1.85 * lift; // forearm hangs down from the raised elbow
         p[key] = [a1, a2, a2 - 0.7 * lift]; // toes droop while the paw is in the air
         bob = Math.max(bob, Math.sin(Math.PI * Math.min(1, s * 1.15)));
       } else {
         const s = (u - SW) / (1 - SW);
-        const a1 = 0.4 - 0.85 * s;
+        const a1 = 0.5 - 1.0 * s;
         // deliberate placement: paw lands flat, slight "stomp" at contact
         const stomp = Math.exp(-s * 18);
-        p[key] = [a1, a1 + 0.2 + 0.1 * stomp, 0];
+        p[key] = [a1, a1 + 0.2 - 0.15 * (1 - s) + 0.1 * stomp, 0];
       }
     }
     const th = TAU * ph;

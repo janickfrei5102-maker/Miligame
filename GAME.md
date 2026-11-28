@@ -179,20 +179,60 @@ Die Aktionstaste hat keine feste Bedeutung. Was sie auslöst, hängt davon ab, w
 - **In den Weg stellen:** Will ein NPC irgendwohin laufen, setzt sich Mili genau in seinen Weg.
 - **Sachen herunterwerfen:** Überall in der Wohnung stehen Gegenstände, die Mili von Tischen, Regalen und Arbeitsflächen schubsen kann. Beispiele aus der Wohnung: Tassen, Wasserkocher und Brotkasten in der Küche, Uhr auf dem Sideboard, Flasche und Gläser auf dem Esstisch, Stifte auf dem Schreibtisch, Orchideen auf dem Klavier, Badesachen auf der Ablage im Bad.
 
-### Tätigkeiten und Störaktionen
+### Tageszeit und Startsituation
 
-| NPC | Tätigkeit | Ort | Störaktion von Mili |
+Jede Runde beginnt anders. Das Spiel wählt zufällig eine Tageszeit und für jeden NPC eine Tätigkeit, die zu dieser Tageszeit passt. Die Kombination muss stimmig sein: Am Abend schläft das Kind schon, und die Mutter sieht fern. Zwei NPCs belegen nie denselben Platz.
+
+| Tageszeit | Licht | Tochter | Mutter |
 |---|---|---|---|
-| Mutter | kochen | Küche | sich an ihre Beine schmeissen, Sachen von der Arbeitsfläche werfen |
-| Mutter | schlafen | Schlafzimmer | ins Bett springen und sie aufwecken |
-| Mutter | laufen | überall | in den Weg stellen |
-| Tochter | spielen | Kinderzimmer, Spielküche | beim Spielen stören, Spielsachen herunterwerfen |
-| Tochter | spielen gehen | Korb, Spielplatz im Zimmer | vorher in den Korb kriechen oder sich genau dort hinlegen, wo sie spielen will |
-| Tochter | malen | Lernturm, Esstisch | sich auf das Blatt legen, Stifte herunterwerfen |
-| Tochter | schlafen | Kinderbett | ins Bett springen und sie aufwecken |
-| Tochter | laufen | überall | in den Weg stellen |
+| Morgen | tiefe, warme Sonne von Osten | frühstückt im Hochstuhl, spielt an der Spielküche | kocht Kaffee und Frühstück, räumt den Esstisch |
+| Tag | helle Sonne | eine der Spiel-Tätigkeiten unten, meist im Wohnzimmer | eine der Haushalts-Tätigkeiten unten |
+| Abend | Dämmerung, Stehlampe und Fernseher leuchten | schläft im Kinderbett | sieht fern, faltet Wäsche auf dem Sofa, wäscht ab, liest im Bett, spielt Klavier |
+| Nacht | dunkel, blaues Mondlicht, Nachtlicht im Kinderzimmer | schläft im Kinderbett | schläft im Doppelbett |
 
-Die Tochter reagiert besonders stark, wenn Mili vor ihr den Platz besetzt, an dem sie spielen will, zum Beispiel einen Korb.
+Während einer Runde läuft die Zeit weiter. Die NPCs wechseln ihre Tätigkeit nach einer Weile oder wenn Mili sie zu stark gestört hat.
+
+### Tätigkeiten der Tochter
+
+Die Tochter spielt meistens im Wohnzimmer und selten im Kinderzimmer.
+
+| Tätigkeit | Ort | Störaktion von Mili |
+|---|---|---|
+| Rutschauto fahren | Wohnzimmer und Gang | in den Weg stellen, vor das Rutschauto liegen |
+| Malen | Salontisch auf dem Teppich, Lernturm in der Küche | sich auf das Blatt legen, Stifte herunterwerfen |
+| Bauklötze-Turm bauen | Teppich | den Turm umwerfen |
+| Spielküche kochen | Spielküche im Wohnzimmer | Spielessen herunterwerfen, in die Spielküche klettern |
+| Im Wäschekorb spielen | pinker Wäschekorb | vorher selbst in den Korb kriechen |
+| Bilderbuch anschauen | Sofa | sich auf das Buch legen |
+| Frühstücken | Hochstuhl am Esstisch | Essen vom Tisch werfen |
+| Plüschtiere und Deckenhöhle | Kinderzimmer (selten) | in die Höhle kriechen, Plüschtiere wegtragen |
+| Klavier klimpern | Klavierzimmer (selten) | auf die Tasten springen |
+| Schlafen | Kinderbett (Abend, Nacht) | ins Bett springen, über das Kind laufen |
+
+### Tätigkeiten der Mutter
+
+| Tätigkeit | Ort | Störaktion von Mili |
+|---|---|---|
+| Kochen | Herd in der Küche | sich an ihre Beine schmeissen, Sachen von der Arbeitsfläche werfen |
+| Abwaschen | Spülbecken | ins Spülbecken springen, Tassen herunterwerfen |
+| Wäsche falten | Sofa mit Wäschekorb | sich auf die gefaltete Wäsche legen, Socken stehlen |
+| Fernsehen | Sofa (Abend) | auf ihr herumspringen, vor den Fernseher sitzen, Fernbedienung herunterwerfen |
+| Am Schreibtisch arbeiten | Klavierzimmer | über die Tastatur laufen, Stifte herunterwerfen |
+| Klavier spielen | Klavierzimmer | auf die Tasten springen |
+| Pflanzen giessen | Balkon | Mili kann nicht mit, weil der Balkon draussen ist; sie kann nur an der Glastür jammern |
+| Katzenklo putzen | Klavierzimmer | siehe unten |
+| Im Bett lesen | Schlafzimmer (Abend) | auf das Buch legen, um den Kopf streichen |
+| Schlafen | Doppelbett (Nacht) | auf ihr herumspringen, sie aufwecken |
+| Laufen | überall | in den Weg stellen |
+
+### Katzenklo: Milis Geheimwaffe
+
+Mili muss regelmässig aufs Katzenklo im Klavierzimmer. Ein Kotdrang-Balken füllt sich langsam. Ist er voll, muss Mili zum Katzenklo.
+
+- Nach dem Geschäft stinkt es extrem. Eine sichtbare grüne Gestankwolke breitet sich vom Klavierzimmer in die Wohnung aus.
+- Die Mutter hasst den Gestank. Ihr Nervpegel steigt, solange die Wolke in ihrem Raum ist.
+- Sie muss ihre Tätigkeit unterbrechen, ins Klavierzimmer gehen und das Katzenklo putzen. Währenddessen kann Mili sie weiter stören, zum Beispiel Streu herausscharren oder gleich wieder ins frische Klo springen.
+- Schafft Mili es nicht rechtzeitig zum Klo, passiert das Geschäft dort, wo sie gerade ist. Das stinkt noch mehr und nervt die Mutter stärker. Der Gestank ist damit Strafe und Waffe zugleich.
 
 ## Stil
 

@@ -117,43 +117,49 @@ const POSES = {
   },
 
   laufen(t, A) {
-    // Mili's own gait: plodding, a little clumsy and sad ("tapsig"). The front
-    // paws are lifted too high with a strongly bent elbow (like marching) and
-    // placed down deliberately; the head hangs low and bobs with each front
-    // step, the tail droops, the body sways a little.
+    // Mili's own gait: a sad, clumsy little hop-march ("tapsig"). With every
+    // front step the paw is pulled up very high (elbow well above the shoulder,
+    // paw near chin height) while the chest hops up; the paw is then put down
+    // deliberately and the front body lands with a soft bump. Head low-ish and
+    // bobbing, tail drooping, small body sway. Hind legs walk normally.
     const p = standPose(t);
     const sp = A.speed;
     const ph = A.walkPhase;
-    const amp = 0.24 + 0.1 * Math.min(sp, 1.5);
+    const amp = 0.24 + 0.08 * Math.min(sp, 1.5);
     legCycle(p, ph, [0, 0.25, 0.5, 0.75], amp, 0.45); // hind legs (front overwritten below)
-    let bob = 0;
-    for (const [key, off] of [['fl', 0.25], ['fr', 0.75]]) {
+    const SW = 0.5; // swing share of the cycle: one front paw is always up
+    let hop = 0;
+    let bump = 0;
+    for (const [key, off, sKey] of [['fl', 0.25, 'flS'], ['fr', 0.75, 'frS']]) {
       const u = (ph + off) % 1;
-      const SW = 0.46; // swing share of the cycle (paw stays up a bit long)
       if (u < SW) {
         const s = u / SW;
         const lift = Math.sin(Math.PI * s);
         const reach = THREE.MathUtils.smoothstep(s, 0, 1);
-        // upper arm swings forward and UP (elbow rises above the shoulder at the peak)
-        const a1 = -0.5 + 1.0 * reach + 1.8 * lift;
-        const a2 = a1 + 0.2 - 1.85 * lift; // forearm hangs down from the raised elbow
-        p[key] = [a1, a2, a2 - 0.7 * lift]; // toes droop while the paw is in the air
-        bob = Math.max(bob, Math.sin(Math.PI * Math.min(1, s * 1.15)));
+        // upper arm swings forward and far UP (elbow above the shoulder line)
+        const a1 = -0.5 + 1.0 * reach + 2.2 * lift;
+        const a2 = a1 + 0.2 - 1.45 * lift; // forearm angled forward-down -> paw near chin
+        p[key] = [a1, a2, a2 - 0.9 * lift]; // toes droop while the paw is in the air
+        p[sKey] = 0.32 * lift; // paw goes up beside the face, not through it
+        hop = Math.max(hop, Math.sin(Math.PI * Math.min(1, s * 1.1)));
       } else {
         const s = (u - SW) / (1 - SW);
         const a1 = 0.5 - 1.0 * s;
         // deliberate placement: paw lands flat, slight "stomp" at contact
-        const stomp = Math.exp(-s * 18);
+        const stomp = Math.exp(-s * 14);
+        bump = Math.max(bump, stomp);
         p[key] = [a1, a1 + 0.2 - 0.15 * (1 - s) + 0.1 * stomp, 0];
       }
     }
     const th = TAU * ph;
-    p.by += 0.004 * Math.cos(2 * th) - 0.006;
-    p.roll = 0.06 * Math.sin(th + 0.4);
-    p.sway = 0.04 * Math.sin(th);
-    p.neck = 1.05;
-    p.headUp = -0.18 - 0.1 * bob;
-    p.headRoll = 0.05 * Math.sin(th);
+    // little hop of the front body with each front step, soft bump on landing
+    p.P = STAND.P - 0.2 * hop + 0.04 * bump;
+    p.by += 0.02 * hop - 0.01 * bump - 0.004;
+    p.roll = 0.07 * Math.sin(th + 0.4);
+    p.sway = 0.05 * Math.sin(th);
+    p.neck = 1.1;
+    p.headUp = -0.12 - 0.12 * bump + 0.04 * hop;
+    p.headRoll = 0.06 * Math.sin(th);
     p.earBack = 0.15;
     p.lid = 0.22;
     const tx = new Array(NB).fill(0.035);
@@ -499,7 +505,8 @@ export function animateMili(mili, zustand, dt, info = {}) {
   const sp = info.speed ?? (zustand === 'rennen' ? 3 : zustand === 'zoomies' ? 4 : 0.6);
   A.speed += (sp - A.speed) * (1 - Math.exp(-dt * 6));
   A.vy = info.vy ?? A.vy;
-  const walkHz = Math.min(2.6, 0.55 + 1.25 * Math.abs(A.speed)); // plodding cadence
+  // plodding cadence: ~1.7 gait cycles/s at the game walk speed of 1.0 m/s
+  const walkHz = Math.min(2.4, 0.7 + 1.0 * Math.abs(A.speed));
   const gallopHz = Math.min(4.2, 1.9 + 0.35 * Math.abs(A.speed)) * (zustand === 'zoomies' ? 1.25 : 1);
   A.walkPhase = (A.walkPhase + dt * walkHz) % 1;
   A.gallopPhase = (A.gallopPhase + dt * gallopHz) % 1;

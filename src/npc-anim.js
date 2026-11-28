@@ -628,6 +628,7 @@ Z.putzen = (a, info) => {
 };
 
 Z.schuetteln = (a, info) => {
+  if (a.kind === 'tochter') return kindSchuetteln(a, info);
   const d = a.d;
   const p = grundPose(a);
   const T = a.zeit;
@@ -658,7 +659,82 @@ Z.schuetteln = (a, info) => {
   return p;
 };
 
+// Daughter shooing the cat: big downward swipes with both arms, stamping one foot,
+// little hops, leaning toward the cat, head shaking and shouting. Readable from far away.
+function kindVerscheuchen(a, info) {
+  const d = a.d;
+  const p = grundPose(a);
+  const T = a.zeit;
+  const k = clamp(info.intensitaet ?? 1, 0, 1.5);
+  const takt = 1.9 + 0.8 * k; // swipes per second
+  const u = (T * takt) % 1;
+  // swipe: arms snap up (0..0.35), then slam down toward the cat (0.35..0.6), hold, repeat
+  const hoch = sstep(0, 0.3, u) * (1 - sstep(0.35, 0.55, u));
+  p.P = 0.18 + 0.2 * k * (1 - hoch) ;
+  // stamping: right foot lifts while the arms go up and slams down with the swipe
+  const lift = hoch * (0.6 + 0.4 * k);
+  bein(p, 'L', 0, 0.03, 0);
+  bein(p, 'R', -0.7 * lift, 1.4 * lift, 0);
+  p.lLz = 0.1; p.lRz = 0.14;
+  erden(a, p);
+  // every second beat a little hop with both feet
+  const hopU = (T * takt * 0.5) % 1;
+  const hop = hopU > 0.5 ? max(0, sin(TAU * (hopU - 0.5))) : 0;
+  p.Hy += 0.045 * k * hop;
+  if (hop > 0) {
+    p.kL += 0.5 * hop; p.fL = -0.4 * hop;
+  }
+  const flap = 0.25 * sin(TAU * takt * 2 * T) * (1 - hoch); // fast flapping while down
+  p.aLx = p.aRx = lerp(-0.7, -2.7, hoch) - p.P * 0.6 + flap * k;
+  p.aLz = d.armSpread + 0.25 + 0.35 * hoch;
+  p.aRz = d.armSpread + 0.25 + 0.35 * hoch;
+  p.eL = p.eR = -0.25 - 0.35 * hoch;
+  p.aLy = p.aRy = 0.2;
+  p.Hz = 0.04 * k * (1 - hoch);
+  // head: shaking "no" and nodding into the swipe
+  p.hx = 0.25 * (1 - hoch) - 0.15 * hoch;
+  p.hy = (0.25 + 0.2 * k) * sin(TAU * 3.1 * T);
+  p.hz = 0.08 * sin(TAU * 1.7 * T);
+  p.roll = 0.06 * k * sin(TAU * 1.3 * T);
+  a.kauen = 0.4 + 0.6 * (0.5 + 0.5 * sin(TAU * 4 * T)); // shouting
+  return p;
+}
+
+// Daughter shaking a box / doll pram the cat sits in: squat, lean far forward, grip low
+// (box ~0.1-0.35 m high, ~0.45 m in front) and shake with the whole body.
+function kindSchuetteln(a, info) {
+  const d = a.d;
+  const p = grundPose(a);
+  const T = a.zeit;
+  const k = clamp(info.intensitaet ?? 1, 0, 1.6);
+  const w = TAU * (5 + 3.5 * min(k, 1.5));
+  const s = sin(w * T), c = cos(w * T);
+  const ruck = sin(w * 0.5 * T + 0.7); // slower whole-body heave
+  p.P = 0.78 + 0.06 * k * ruck;
+  p.Hy = d.hipY * 0.8;
+  p.Hz = -0.03 + 0.03 * k * s;
+  for (const [side, fz] of [['L', 0.06], ['R', 0.0]]) {
+    const r = ik(d, -p.Hy, fz - p.Hz);
+    bein(p, side, r.th, r.kn, 0);
+  }
+  p.lLz = p.lRz = 0.2;
+  p.Hy += 0.012 * k * abs(c);
+  // arms reach down/forward to the rim and pump push-pull
+  p.aLx = p.aRx = -0.62 - 0.3 * k * s;
+  p.aLz = d.armSpread - 0.02 + 0.12 * k * c;
+  p.aRz = d.armSpread - 0.02 - 0.12 * k * c;
+  p.eL = p.eR = -0.35 + 0.3 * k * s;
+  p.roll = 0.12 * k * c;
+  p.yaw = 0.08 * k * ruck;
+  p.hx = -0.55 + 0.1 * k * s; // look at the cat
+  p.hy = 0.15 * k * sin(w * 0.5 * T);
+  p.hz = -p.roll * 1.2 + 0.08 * k * s;
+  a.kauen = 0.3 + 0.5 * k * (0.5 + 0.5 * sin(TAU * 3 * T));
+  return p;
+}
+
 Z.verscheuchen = (a, info) => {
+  if (a.kind === 'tochter' && (info.haltung ?? 'stehen') === 'stehen') return kindVerscheuchen(a, info);
   const d = a.d;
   const p = haltung(a, info, 'stehen');
   const T = a.zeit;
@@ -822,7 +898,8 @@ function standardGesicht(a, zustand) {
     case 'klavier': case 'giessen': case 'rutschauto': return 'froh';
     case 'putzen': return 'ekel';
     case 'schuetteln': return kid ? 'wuetend' : 'genervt';
-    case 'verscheuchen': case 'wegschieben': case 'genervt': return 'genervt';
+    case 'verscheuchen': return kid ? 'wuetend' : 'genervt';
+    case 'wegschieben': case 'genervt': return 'genervt';
     case 'wuetend': return 'wuetend';
     case 'wutanfall': return kid ? 'weinen' : 'wuetend';
     default: return 'neutral';

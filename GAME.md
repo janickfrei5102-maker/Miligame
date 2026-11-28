@@ -67,7 +67,7 @@ Grundlage sind Fotos der Wohnung. Welches der drei Zimmer (1, 2, 3) Klavierzimme
 - Pinker Wäschekorb mit Blumenmuster, voller Wäsche.
 - Esstisch aus Holz mit vier hochgestellten Stühlen, daneben ein Holz-Hochstuhl.
 - Grosses Fenster mit Lamellenstoren, weisse Vorhänge mit roten Schleifen, hängende Orchideen.
-- Spielküche aus Holz, ein Kindergrill, ein rotes Rutschauto.
+- Spielküche aus Holz, ein Kindergrill, ein rotes Rutschauto, ein kleiner lila Puppenwagen, Spielkisten.
 - Saugroboter mit Absaugstation neben dem TV-Möbel.
 - Grosser Fernseher auf weissem Lowboard, daneben ein hoher weisser Schrank.
 - Glastür zum Balkon.
@@ -180,13 +180,32 @@ Energie ist Milis Antrieb. Sie sinkt stetig, solange Mili niemanden nervt und au
 Energie lädt sich auf durch:
 
 - **Nerven:** jede erfolgreiche Störaktion. Das ist die schnellste Quelle.
-- **In einer Kiste sitzen, wo sie nicht darf:** Wäschekorb mit frischer Wäsche, Karton, Spielzeugkiste, Spülbecken, Esstisch, Wäschestapel auf dem Sofa. Lädt schnell, nervt aber oft nebenbei die Mutter.
+- **Sich dort hineinsetzen, wo sie nicht darf:** vor allem in die Sachen der Tochter, siehe "Verbotene Plätze". Lädt schnell, nervt aber nebenbei.
 - **Aus dem Fenster starren:** an den Fenstern und an der Balkontür. Draussen fliegen Vögel vorbei. Lädt mittel und ist sicher.
 - **Schlafen:** im Katzenhaus "No.1", in den Schalen am Kratzbaum, auf dem Sofa, im Bett. Lädt langsam, aber die Zeit läuft weiter: Der Kotdrang steigt, und die Nervpegel der NPCs sinken.
 
 Fällt die Energie auf null, schläft Mili erschöpft ein, wo sie gerade ist. Sie verliert Zeit, und die NPCs beruhigen sich.
 
 Ist die Energie voll, kann Mili die **Zoomies** auslösen: Für ein paar Sekunden rast sie durch die Wohnung, springt höher und wirft alles herunter, was sie berührt. Das bringt viele Punkte, treibt aber den Nervpegel der Mutter schnell hoch.
+
+### Verbotene Plätze
+
+Die meisten verbotenen Plätze gehören der Tochter. Sie hasst es, wenn Mili sich hineinsetzt.
+
+| Platz | Wem er gehört | Ort |
+|---|---|---|
+| Spielkisten | Tochter | Wohnzimmer, Kinderzimmer |
+| kleiner lila Puppenwagen | Tochter | Wohnzimmer |
+| Wäschekorb, wenn die Tochter darin spielen will | Tochter | Wohnzimmer |
+| Spielküche | Tochter | Wohnzimmer |
+| Kinderbett, Deckenhöhle | Tochter | Kinderzimmer |
+| Spülbecken, Esstisch, Arbeitsfläche | Mutter | Küche, Essbereich |
+| frisch gefaltete Wäsche | Mutter | Sofa |
+
+Sitzt Mili auf einem verbotenen Platz und die Besitzerin sieht es, kommt sie und will Mili verscheuchen:
+
+- **Tochter:** Sie packt die Kiste oder den Puppenwagen und schüttelt daran, bis Mili herausspringt. Mili kann sich festkrallen und sitzen bleiben. Jede Sekunde Festkrallen füllt den Nervpegel der Tochter weiter und bringt Energie, das Schütteln wird aber immer wilder. Fällt Mili heraus, landet sie benommen daneben.
+- **Mutter:** Sie hebt Mili hoch und setzt sie auf den Boden. Je höher ihr Nervpegel, desto unsanfter.
 
 ### Die Mutter und der Rauswurf
 

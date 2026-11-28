@@ -1061,6 +1061,56 @@ function einbauschrank() {
   return g;
 }
 
+function puppenwagen() {
+  const g = new THREE.Group();
+  const lila = mat('#9b6fd0', { roughness: 0.6 });
+  const lilaHell = mat('#c7a8ec', { roughness: 0.8 });
+  // Wanne
+  at(g, box(0.32, 0.18, 0.5, lila, 0.07), 0, 0.3, 0, 0.18);
+  at(g, box(0.28, 0.03, 0.44, lilaHell, 0.01), 0, 0.46, 0, 0.03);
+  // Verdeck
+  const verdeck = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), lila);
+  verdeck.scale.set(1, 0.9, 0.8);
+  verdeck.position.set(0, 0.48, -0.15);
+  verdeck.rotation.x = -0.4;
+  verdeck.castShadow = true;
+  g.add(verdeck);
+  // Gestell, Griff, Raeder
+  for (const x of [-0.15, 0.15]) {
+    at(g, box(0.015, 0.3, 0.015, M.steel(), 0.004), x, 0.05, -0.18, 0.3);
+    at(g, box(0.015, 0.3, 0.015, M.steel(), 0.004), x, 0.05, 0.18, 0.3);
+    const holm = box(0.015, 0.4, 0.015, M.steel(), 0.004);
+    holm.rotation.x = 0.45;
+    at(g, holm, x, 0.42, 0.33, 0.4);
+  }
+  const griff = cyl(0.015, 0.015, 0.32, mat('#3a2a44'), 8);
+  griff.rotation.z = Math.PI / 2;
+  griff.position.set(0, 0.8, 0.42);
+  g.add(griff);
+  for (const [x, z] of [[-0.16, -0.18], [0.16, -0.18], [-0.16, 0.18], [0.16, 0.18]]) {
+    const r = cyl(0.055, 0.055, 0.025, M.dark(), 16);
+    r.rotation.z = Math.PI / 2;
+    r.position.set(x, 0.055, z);
+    g.add(r);
+  }
+  // Puppe
+  const kopf = sphere(0.045, mat('#f3d2bb'));
+  kopf.position.set(0, 0.5, -0.1);
+  g.add(kopf);
+  return g;
+}
+
+function spielkiste(farbe = '#7cc6e8') {
+  const g = new THREE.Group();
+  at(g, box(0.5, 0.3, 0.36, mat(farbe, { roughness: 0.55 }), 0.04), 0, 0, 0, 0.3);
+  at(g, box(0.44, 0.02, 0.3, mat('#3b3b3b'), 0.005), 0, 0.29, 0, 0.02);
+  // Spielzeug, das herausschaut
+  at(g, sphere(0.06, mat('#f1c40f')), -0.12, 0.27, 0.02, 0.12);
+  at(g, box(0.08, 0.08, 0.08, mat('#e74c3c'), 0.01), 0.08, 0.27, -0.05, 0.08);
+  at(g, sphere(0.05, M.white()), 0.13, 0.28, 0.07, 0.1);
+  return g;
+}
+
 // ---------------------------------------------------------------- Aufbau
 // Wandwinkel (Grad) fuer Moebel an schraegen Waenden
 const ANG_OST = THREE.MathUtils.radToDeg(Math.atan2(10.42 - 2.53, 7.64 - 9.15)) - 90; // Ostwand
@@ -1122,6 +1172,15 @@ export function buildWohnung() {
   add(hochschrank(), 2.75, 6.35, -90);
   add(saugroboter(), 2.72, 8.25, -90);
   add(spielkueche(), 2.0, 9.35, -90);
+  const wagen = puppenwagen();
+  wagen.name = 'puppenwagen';
+  add(wagen, 3.65, 9.55, -35);
+  const kiste1 = spielkiste('#7cc6e8');
+  kiste1.name = 'spielkiste-wohnen';
+  add(kiste1, 3.2, 6.35, 0);
+  const kiste2 = spielkiste('#f6a5c0');
+  kiste2.name = 'spielkiste-kinderzimmer';
+  add(kiste2, 4.55, 3.6, 180);
 
   // --- Kueche
   add(hochschrankKueche(1.5), -1.15, 10.35, -90);

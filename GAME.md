@@ -140,9 +140,11 @@ Grundlage sind Fotos der Wohnung. Welches der drei Zimmer (1, 2, 3) Klavierzimme
 
 ## Stil
 
-- Grafik: einfache Comic-Grafik mit klaren Umrissen und flachen Farben.
-- Die Wohnung wird nach Fotos der echten Räume nachgebaut, vereinfacht und leicht überzeichnet.
-- Mili bleibt an Fell, Schwanz und Augen erkennbar, wird aber als Comicfigur gezeichnet.
+- Grafik: 3D im Stil von Nintendo-Spielen wie Animal Crossing. Abgerundete Formen, weiches Licht, weiche Schatten, leicht realistisch und warm. Kein flacher Comic.
+- Technik: three.js im Browser. Die Wohnung ist aus Grundformen gebaut (`src/wohnung.js`), Mili ebenso (`src/mili.js`).
+- Ansicht: schräg von oben auf die Wohnung, Wände als Schnitt auf 1.3 m Höhe, damit man in alle Räume sieht.
+- Massstab: Wände und Räume folgen dem technischen Grundriss in Metern. Die Möbel stehen dort, wo sie auf den Fotos zu sehen sind.
+- Mili wird im Spiel 1.6-fach vergrössert, damit sie auf dem Handy gut sichtbar ist.
 - Ton: Das Spiel soll vor allem lustig sein. Situationskomik, übertriebene Reaktionen und Milis Abscheu vor draussen tragen den Humor.
 
 ## Plattform

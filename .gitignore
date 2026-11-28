@@ -1,0 +1,10 @@
+# Private Wohnungsfotos: nur lokal als Vorlage, nicht im Repository
+docs/referenz/wohnen-*.jpg
+docs/referenz/kueche.jpg
+docs/referenz/zimmer-*.jpg
+docs/referenz/schlafzimmer.jpg
+docs/referenz/kinderzimmer.jpg
+docs/referenz/wc.jpg
+docs/referenz/bad.jpg
+docs/referenz/vorplatz.jpg
+docs/referenz/balkon.jpg

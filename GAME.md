@@ -36,7 +36,7 @@ Das Spielfeld ist der Grundriss einer echten Wohnung. Die Flächen stammen aus d
 
 | Raum | Lage im Plan | Fläche ca. | Boden |
 |---|---|---|---|
-| Vorplatz (Gang) | Mitte, verbindet alle Räume, mit Einbauschrank | 10.5 m² | Parkett |
+| Vorplatz (Gang) | schmaler Gang unter Zimmer 1 und 2, führt zu WC, Bad und Küche | klein | Parkett |
 | Zimmer 1 | oben links | 10 m² | Teppich |
 | Zimmer 2 | oben Mitte | 12 m² | Teppich |
 | Zimmer 3 | rechts, schräge Aussenwand | 14 m² | Teppich |

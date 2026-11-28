@@ -16,7 +16,7 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#bfe0ef');
-scene.fog = new THREE.Fog('#bfe0ef', 30, 60);
+scene.fog = new THREE.Fog('#bfe0ef', 45, 110);
 
 // Licht: weicher Himmel plus warme Nachmittagssonne
 scene.add(new THREE.HemisphereLight('#fff6e8', '#9db38a', 1.5));
@@ -52,7 +52,11 @@ function setView() {
     camera.lookAt(MILI_START.x, 0.35, MILI_START.z - 0.1);
   } else {
     // Ganze Wohnung im Bild, auch im Hochformat
-    const dist = aspect < 1 ? 21 / Math.max(aspect, 0.45) : 24;
+    // Abstand so waehlen, dass die ganze Breite (ca. 12 m) ins Bild passt
+    camera.fov = aspect < 1 ? 50 : 32;
+    const vfov = THREE.MathUtils.degToRad(camera.fov);
+    const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
+    const dist = Math.max(6.2 / Math.tan(hfov / 2), 7.8 / Math.tan(vfov / 2));
     const target = new THREE.Vector3(3.75, 0, 6.3);
     const dir = new THREE.Vector3(0, Math.sin(THREE.MathUtils.degToRad(62)), Math.cos(THREE.MathUtils.degToRad(62)));
     camera.position.copy(target).addScaledVector(dir, dist);

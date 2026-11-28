@@ -1,99 +1,191 @@
 import * as THREE from 'three';
 import { buildWohnung } from './wohnung.js';
-import { createMutter, createTochter } from './npcs.js';
-import { waehleSzene, wendeSzeneAn } from './szenen.js';
 import { createMili } from './mili.js';
+import { createMutter, createTochter } from './npcs.js';
+import { waehleSzene, ZEITEN } from './szenen.js';
+import { baueKollision } from './kollision.js';
+import { erzeugeGegenstaende } from './gegenstaende.js';
+import { erzeugeEingabe } from './eingabe.js';
+import { erzeugeHud } from './hud.js';
+import { Spiel } from './spiel.js';
+import { createEffects } from './effects.js';
+import { createAudio } from './audio.js';
 
 const params = new URLSearchParams(location.search);
 
+// Optionale Module (Animationen): fehlen sie, laeuft das Spiel mit einfachen Posen.
+async function optional(pfad) {
+  try {
+    return await import(pfad);
+  } catch (e) {
+    console.warn(`Modul ${pfad} nicht geladen:`, e.message);
+    return {};
+  }
+}
+const [miliAnim, npcAnim] = await Promise.all([optional('./mili-anim.js'), optional('./npc-anim.js')]);
+
+// ---------------------------------------------------------------- Renderer und Szene
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: params.has('shot') });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
-document.body.appendChild(renderer.domElement);
+document.getElementById('spiel').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#bfe0ef');
 scene.fog = new THREE.Fog('#bfe0ef', 45, 110);
-
-// Licht: weicher Himmel plus warme Nachmittagssonne
 const hemi = new THREE.HemisphereLight('#fff6e8', '#9db38a', 1.5);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight('#fff1dc', 2.2);
-sun.position.set(-6, 14, 16);
-sun.target.position.set(4, 0, 6);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -9;
-sun.shadow.camera.right = 9;
-sun.shadow.camera.top = 9;
-sun.shadow.camera.bottom = -9;
-sun.shadow.bias = -0.0004;
-sun.shadow.normalBias = 0.02;
-sun.shadow.radius = 4;
-scene.add(sun, sun.target);
+const sonne = new THREE.DirectionalLight('#fff1dc', 2.2);
+sonne.target.position.set(4, 0, 6);
+sonne.castShadow = true;
+sonne.shadow.mapSize.set(2048, 2048);
+Object.assign(sonne.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 });
+sonne.shadow.bias = -0.0004;
+sonne.shadow.normalBias = 0.02;
+scene.add(sonne, sonne.target);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
+function groesse() {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.fov = camera.aspect < 1 ? 50 : 40;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', groesse);
+groesse();
 
 const wohnung = buildWohnung();
 scene.add(wohnung);
+const kollision = baueKollision(wohnung, { ignorieren: ['treppenhaus', 'katzennetz'] });
 
-const mili = createMili();
-mili.scale.setScalar(1.6); // im Spiel etwas groesser als real, damit man sie am Handy gut sieht
-scene.add(mili);
+const ui = document.getElementById('ui');
+const eingabe = erzeugeEingabe(ui);
+const hud = erzeugeHud(ui);
+const fx = createEffects(scene);
+const audio = createAudio();
 
-const npcs = { mutter: createMutter(), tochter: createTochter() };
-const szene = waehleSzene({
-  seed: params.has('seed') ? Number(params.get('seed')) : Date.now(),
-  zeit: params.get('zeit') || undefined,
-});
-wendeSzeneAn(szene, { scene, wohnung, hemi, sonne: sun, npcs, mili });
-console.log(`Szene: ${szene.zeit}, Mutter ${szene.mutter.name}, Tochter ${szene.tochter.name}`);
-window.__szene = szene;
+// ---------------------------------------------------------------- Runde
+let spiel = null;
+let laeuft = false;
 
-// Kamera: Uebersicht von schraeg oben (Sueden), oder Nahansicht auf Mili mit ?view=mili
-const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100);
-function setView() {
-  const view = params.get('view') || 'overview';
-  const aspect = window.innerWidth / window.innerHeight;
-  const nah = { mili: [mili.position, 0.35], mutter: [scene.getObjectByName('mutter-platz')?.position, 0.7], tochter: [scene.getObjectByName('tochter-platz')?.position, 0.45] }[view];
-  if (nah && nah[0]) {
-    // Nahansicht von schraeg oben (Sueden)
-    const p = nah[0];
-    camera.fov = 40;
-    camera.position.set(p.x - 0.6, 2.9, p.z + 2.4);
-    camera.lookAt(p.x, nah[1], p.z);
-  } else {
-    // Ganze Wohnung im Bild, auch im Hochformat
-    // Abstand so waehlen, dass die ganze Breite (ca. 12 m) ins Bild passt
-    camera.fov = aspect < 1 ? 50 : 32;
-    const vfov = THREE.MathUtils.degToRad(camera.fov);
-    const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
-    const dist = Math.max(6.2 / Math.tan(hfov / 2), 7.8 / Math.tan(vfov / 2));
-    const target = new THREE.Vector3(3.75, 0, 6.3);
-    const dir = new THREE.Vector3(0, Math.sin(THREE.MathUtils.degToRad(62)), Math.cos(THREE.MathUtils.degToRad(62)));
-    camera.position.copy(target).addScaledVector(dir, dist);
-    camera.lookAt(target);
+function neueRunde() {
+  if (spiel) {
+    spiel.extra.removeFromParent();
+    spiel.gegenGruppe?.removeFromParent();
+    for (const l of spiel.lichter.values()) l.removeFromParent();
+    if (spiel.tuerCollider) kollision.dynamisch.delete(spiel.tuerCollider);
+    for (const N of Object.values(spiel.n)) {
+      N.aufraeumen?.();
+      if (N.collider) kollision.dynamisch.delete(N.collider);
+    }
+    fx.alleStoppen?.();
+    const auto = wohnung.getObjectByName('rutschauto');
+    auto?.position.set(5.0, 0, 6.75);
   }
-  camera.aspect = aspect;
-  camera.updateProjectionMatrix();
+  const seed = params.has('seed') ? Number(params.get('seed')) : Date.now();
+  const szene = waehleSzene({ seed, zeit: params.get('zeit') || undefined });
+  const extra = new THREE.Group();
+  extra.name = 'runde';
+  scene.add(extra);
+  const gegen = erzeugeGegenstaende(scene, kollision);
+  const mili = createMili();
+  mili.scale.setScalar(1.6);
+  extra.add(mili);
+  spiel = new Spiel({
+    scene, camera, wohnung, kollision, extra, mili,
+    npcs: { mutter: createMutter(), tochter: createTochter() },
+    gegen, fx, audio, hud, eingabe, szene,
+    licht: { hemi, sonne },
+    anim: {
+      mili: miliAnim.animateMili,
+      npc: npcAnim.animateNpc,
+      gesicht: npcAnim.setGesicht,
+      haende: npcAnim.haendePosition,
+    },
+  });
+  spiel.gegenGruppe = gegen.gruppe ?? scene.getObjectByName('gegenstaende');
+  spiel.onEnde = zeigeEnde;
+  window.__spiel = spiel;
+  spiel.kameraZiel.copy(spiel.m.pos);
+  spiel.kamera(10);
+  return szene;
 }
-setView();
 
-window.addEventListener('resize', () => {
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  setView();
+function beschreibe(szene) {
+  return `<p><b>${ZEITEN[szene.zeit].name}.</b> Mama ${szene.mutter.name}, das Kind ${szene.tochter.name}.</p>`;
+}
+
+const HILFE = `
+  <p>Du bist <b>Mili</b>. Nerv Mama und das Kind, so viel du kannst. Aber pass auf: Rastet Mama aus, fliegst du raus.</p>
+  <ul>
+    <li><b>Links wischen:</b> laufen (weit wischen = rennen)</li>
+    <li><b>Sprung:</b> auf Sofa, Tisch, Betten, Kratzbaum</li>
+    <li><b>Aktion:</b> je nach Ort runterwerfen, auf den Schoss, anschmeissen, in Kisten sitzen, kacken …</li>
+  </ul>
+  <p class="klein">Tastatur: WASD/Pfeile, Leertaste, E, Shift zum Rennen, Z für Zoomies</p>`;
+
+function starte() {
+  audio.unlock?.();
+  audio.musik?.(true);
+  laeuft = true;
+  eingabe.sichtbar(true);
+  hud.sichtbar(true);
+}
+
+function zeigeStart() {
+  const szene = neueRunde();
+  laeuft = false;
+  eingabe.sichtbar(false);
+  hud.sichtbar(false);
+  hud.zeigeStart({ titel: 'Mili', text: beschreibe(szene) + HILFE, knopf: 'Los gehts!', onStart: starte });
+}
+
+function zeigeEnde({ punkte, rekord, neu }) {
+  laeuft = false;
+  eingabe.sichtbar(false);
+  hud.zeigeStart({
+    titel: 'Rausgeworfen!',
+    text: `<p>Mama hat Mili ins Treppenhaus gesetzt. Draussen. Igitt.</p>
+      <p class="gross">★ ${punkte}</p>
+      <p>${neu ? 'Neuer Rekord!' : `Rekord: ${rekord}`}</p>`,
+    knopf: 'Nochmal',
+    onStart: () => {
+      const szene = neueRunde();
+      hud.zeigeStart({ titel: 'Neue Runde', text: beschreibe(szene), knopf: 'Los gehts!', onStart: starte });
+    },
+  });
+}
+
+hud.knopfTon.addEventListener('click', () => {
+  const stumm = hud.knopfTon.textContent === '🔊';
+  hud.knopfTon.textContent = stumm ? '🔇' : '🔊';
+  audio.stumm?.(stumm);
+});
+hud.knopfZoom.addEventListener('click', () => {
+  if (spiel) spiel.kameraZoom = spiel.kameraZoom === 1 ? 0 : 1;
 });
 
-const clock = new THREE.Clock();
+// ---------------------------------------------------------------- Schleife
+const uhr = new THREE.Clock();
 renderer.setAnimationLoop(() => {
-  const t = clock.getElapsedTime();
-  const head = mili.getObjectByName('head');
-  const tail = mili.getObjectByName('tail');
-  if (head) head.rotation.y = Math.sin(t * 0.7) * 0.25;
-  if (tail) tail.rotation.y = Math.sin(t * 1.6) * 0.12;
+  const dt = Math.min(uhr.getDelta(), 0.05);
+  if (spiel) {
+    if (laeuft || spiel.vorbei) spiel.update(dt);
+    else {
+      spiel.animieren(dt);
+      spiel.kamera(dt);
+    }
+  }
+  fx.update(dt, camera);
   renderer.render(scene, camera);
 });
-window.__ready = true;
+
+if (params.has('direkt')) {
+  neueRunde();
+  starte();
+} else zeigeStart();
+window.__bereit = true;

@@ -118,6 +118,7 @@ function buildWall(a, b, t, openings = []) {
     if (e - s < 0.01 || y1 - y0 < 0.01) return;
     const m = new THREE.Mesh(new THREE.BoxGeometry(e - s, y1 - y0, t), material);
     m.position.set((s + e) / 2, (y0 + y1) / 2, 0);
+    m.userData.wand = true;
     m.castShadow = material !== M.glass();
     m.receiveShadow = true;
     g.add(m);
@@ -130,17 +131,20 @@ function buildWall(a, b, t, openings = []) {
       piece(s, e, 0.85, 0.9, M.frame());
       const gl = new THREE.Mesh(new THREE.BoxGeometry(e - s, WALL_H - 0.9, 0.03), M.glass());
       gl.position.set((s + e) / 2, 0.9 + (WALL_H - 0.9) / 2, 0);
+      gl.userData.wand = true;
       g.add(gl);
     } else if (type === 'glass') {
       piece(s, e, 0, 0.06, M.frame());
       const gl = new THREE.Mesh(new THREE.BoxGeometry(e - s - 0.04, WALL_H - 0.06, 0.03), M.glass());
       gl.position.set((s + e) / 2, 0.06 + (WALL_H - 0.06) / 2, 0);
+      gl.userData.wand = true;
       g.add(gl);
       piece(e - 0.03, e + 0.03, 0, WALL_H, M.frame());
     } else if (type === 'entry') {
       // Wohnungstuer, geschlossen, dunkles Holz
       const door = new THREE.Mesh(new THREE.BoxGeometry(e - s, WALL_H, t * 0.6), mat('#8a6448'));
       door.position.set((s + e) / 2, WALL_H / 2, 0);
+      door.userData.wand = true;
       door.castShadow = true;
       g.add(door);
     }
@@ -1058,7 +1062,7 @@ function fussmatte() {
 
 function einbauschrank() {
   const g = new THREE.Group();
-  at(g, box(0.72, WALL_H, 2.5, mat('#f1ece2'), 0.01), 0, 0, 0, WALL_H);
+  at(g, box(0.72, WALL_H, 2.5, mat('#f1ece2'), 0.01), 0, 0, 0, WALL_H).userData.wand = true;
   return g;
 }
 
@@ -1130,6 +1134,7 @@ export function buildWohnung() {
   root.add(ground);
 
   const treppe = new THREE.Group();
+  treppe.name = 'treppenhaus';
   const beton = mat('#c9ccd0', { roughness: 0.9 });
   at(treppe, box(1.9, 0.02, 4.0, mat('#b5b9be'), 0.005), 0, 0, 0, 0.02);
   for (let i = 0; i < 7; i++) at(treppe, box(1.0, 0.17 * (i + 1), 0.28, beton, 0.01), -0.4, 0, -1.9 + i * 0.28, 0.17 * (i + 1));
@@ -1145,7 +1150,9 @@ export function buildWohnung() {
   root.add(place(einbauschrank(), 2.1, 7.24));
 
   // Katzennetz am Balkon
-  root.add(katzennetz([[7.49, 10.4], [7.15, 12.2], [4.06, 12.2], [4.13, 11.95]]));
+  const netz = katzennetz([[7.49, 10.4], [7.15, 12.2], [4.06, 12.2], [4.13, 11.95]]);
+  netz.name = 'katzennetz';
+  root.add(netz);
 
   const add = (obj, x, z, rot = 0, y = 0) => root.add(place(obj, x, z, rot, y));
 
@@ -1159,8 +1166,12 @@ export function buildWohnung() {
   const auto = rutschauto();
   auto.name = 'rutschauto';
   add(auto, 5.0, 6.75, 10);
-  add(kratzbaum(), 7.05, 10.05);
-  add(haiHoehleMitHaus(), 7.25, 9.45, ANG_OST + 90);
+  const kb = kratzbaum();
+  kb.name = 'kratzbaum';
+  add(kb, 7.05, 10.05);
+  const haus = haiHoehleMitHaus();
+  haus.name = 'katzenhaus';
+  add(haus, 7.25, 9.45, ANG_OST + 90);
   const korb = waeschekorb();
   korb.name = 'waeschekorb';
   add(korb, 6.55, 9.75, -15);
@@ -1214,7 +1225,9 @@ export function buildWohnung() {
   // --- Zimmer 2: Kinderzimmer
   add(kinderbett(), 5.15, 1.2, 0);
   add(laufgitter(), 3.75, 1.3);
-  add(deckenhoehle(), 3.45, 3.25);
+  const hoehle = deckenhoehle();
+  hoehle.name = 'deckenhoehle';
+  add(hoehle, 3.45, 3.25);
   add(kommode(1.0, 0.9, 0.45), 2.88, 1.6, -90);
   add(spielzeugXylophon(), 5.35, 3.55, 90);
   add(ballon('#f0428f', 1.1), 4.55, 2.3);

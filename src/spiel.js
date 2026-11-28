@@ -438,7 +438,8 @@ export class Spiel {
     for (const v of VERSTECKE) if (d2(p.x, p.z, v.x, v.z) < 0.7 && Math.abs(p.y - v.y) < 0.5) return { art: 'versteck', label: 'Verstecken', v };
     for (const f of FENSTER) if (d2(p.x, p.z, f[0], f[1]) < 0.65 && Math.abs(p.y - f[2]) < 0.25) return { art: 'starren', label: 'Rausstarren', f };
     for (const s of SCHLAFPLAETZE) if (d2(p.x, p.z, s.x, s.z) < s.r && p.y >= s.yMin) return { art: 'schlafen', label: 'Schlafen', s };
-    return { art: 'miau', label: 'Miau' };
+    const serie = this.zeit - (m.letztesMiau ?? -99) < 3 ? Math.min((m.miauSerie ?? 0) + 1, 3) : 0;
+    return { art: 'miau', label: ['Miau', 'Miau!', 'Lauter!', 'MIAAAU!'][serie] };
   }
 
   fuehreAus(k) {
@@ -478,7 +479,7 @@ export class Spiel {
         this.aktionAnim('anschmiegen', 1.2);
         const bonus = ['kochen', 'abwaschen'].includes(k.N.t?.id) && k.N.modus === 'taetigkeit' ? 5 : 0;
         this.stoere(k.N, 9 + bonus, 'anschmeissen');
-        this.audio?.miau?.('fordernd');
+        this.audio?.miau?.(this.r() < 0.5 ? 'fordernd' : 'kurz');
         break;
       }
       case 'kiste':
@@ -508,13 +509,19 @@ export class Spiel {
         break;
       default:
         if (m.miauCd <= 0) {
-          m.miauCd = 1.2;
-          this.audio?.miau?.('normal');
-          this.fx?.blase?.(this.mili, 'Miau', 0.72, 0.9);
+          // Penetrantes Miauen: wer schnell hintereinander miaut, wird lauter und nerviger.
+          m.miauSerie = this.zeit - (m.letztesMiau ?? -99) < 3 ? (m.miauSerie ?? 0) + 1 : 0;
+          m.letztesMiau = this.zeit;
+          const stufe = Math.min(m.miauSerie, 3);
+          const art = ['normal', 'normal', 'fordernd', 'lang'][stufe];
+          const ton = this.audio?.miau?.(art);
+          m.miauCd = Math.max(0.8, Math.min(ton?.dauer ?? 1, 2) * 0.8);
+          this.fx?.blase?.(this.mili, ['Miau', 'MIAU', 'MIAAAU!', 'MIAAAAAAU!!'][stufe], 0.72, 1.0);
+          const reichweite = 5 + stufe * 1.5; // Milis Stimme ist laut und traegt weit
           for (const N of Object.values(this.n)) {
             const q = N.huelle.position;
             const d = d2(m.pos.x, m.pos.z, q.x, q.z);
-            if (d < 4.5) this.stoere(N, N.t?.schlaeft ? 4 : 2, 'miau');
+            if (d < reichweite) this.stoere(N, (N.t?.schlaeft ? 4 : 2) * (1 + stufe), 'miau');
           }
         }
     }

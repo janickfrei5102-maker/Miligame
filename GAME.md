@@ -234,6 +234,12 @@ Die Aktionstaste hat keine feste Bedeutung. Was sie auslöst, hängt davon ab, w
 - **In den Weg stellen:** Will ein NPC irgendwohin laufen, setzt sich Mili genau in seinen Weg.
 - **Sachen herunterwerfen:** Überall in der Wohnung stehen Gegenstände, die Mili von Tischen, Regalen und Arbeitsflächen schubsen kann. Beispiele aus der Wohnung: Tassen, Wasserkocher und Brotkasten in der Küche, Uhr auf dem Sideboard, Flasche und Gläser auf dem Esstisch, Stifte auf dem Schreibtisch, Orchideen auf dem Klavier, Badesachen auf der Ablage im Bad.
 
+### Milis Stimme
+
+Mili hat für eine Katze eine sehr laute und tiefe Stimme. Im Spiel kommen echte Miau-Aufnahmen zum Einsatz, tiefer gestimmt (Quellen in `sounds/QUELLEN.md`).
+
+Miauen geht immer und überall. Wer mehrmals schnell hintereinander miaut, wird lauter und penetranter: Miau, MIAU, MIAAAU!, MIAAAAAAU!! Mit jeder Stufe trägt die Stimme weiter durch die Wohnung und nervt stärker. Schlafende wachen davon besonders leicht auf.
+
 ### Tageszeit und Startsituation
 
 Jede Runde beginnt anders. Das Spiel wählt zufällig eine Tageszeit und für jeden NPC eine Tätigkeit, die zu dieser Tageszeit passt. Die Kombination muss stimmig sein: Am Abend schläft das Kind schon, und die Mutter sieht fern. Zwei NPCs belegen nie denselben Platz.

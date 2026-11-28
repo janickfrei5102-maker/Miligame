@@ -111,8 +111,51 @@ export function createAudio(opts = {}) {
 
   // ------------------------------------------------ Katze
 
+  // ------------------------------------------------ Aufnahmen (sounds/*.mp3)
+  // Mili hat eine laute, tiefe Stimme: echte Miau-Aufnahmen, tiefer gestimmt.
+  const SAMPLES = {
+    normal: ['miau-1', 'miau-2', 'miau-3'],
+    fordernd: ['miau-fordernd', 'miau-lang'],
+    kurz: ['miau-kurz'],
+    lang: ['miau-lang'],
+    serie: ['miau-serie'],
+  };
+  const puffer = {};
+  let samplesGeladen = null;
+  function ladeSamples() {
+    if (samplesGeladen || offline || !ctx) return samplesGeladen;
+    const basis = opts.soundPfad ?? new URL('../sounds/', import.meta.url).href;
+    const namen = [...new Set(Object.values(SAMPLES).flat())];
+    samplesGeladen = Promise.all(namen.map((n) => fetch(`${basis}${n}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+      .then((b) => new Promise((ok, fehl) => ctx.decodeAudioData(b, ok, fehl)))
+      .then((buf) => { puffer[n] = buf; })
+      .catch((e) => console.warn('Sound fehlt:', n, e?.message))));
+    return samplesGeladen;
+  }
+  let letzteAufnahme = '';
+  function spieleAufnahme(art) {
+    const liste = (SAMPLES[art] ?? SAMPLES.normal).filter((n) => puffer[n]);
+    if (!liste.length) return null;
+    let name = liste[Math.floor(Math.random() * liste.length)];
+    if (liste.length > 1 && name === letzteAufnahme) name = liste[(liste.indexOf(name) + 1) % liste.length];
+    letzteAufnahme = name;
+    const src = ctx.createBufferSource();
+    src.buffer = puffer[name];
+    src.playbackRate.value = rand(0.94, 1.04);
+    const g = ctx.createGain();
+    g.gain.value = art === 'kurz' ? 1.0 : 1.35;
+    src.connect(g);
+    g.connect(sfx);
+    src.start(jetzt());
+    return { stop: () => { try { src.stop(); } catch (e) { /* schon fertig */ } }, dauer: src.buffer.duration };
+  }
+
   function miau(art = 'normal') {
     if (!bereit()) return;
+    const aufnahme = spieleAufnahme(art);
+    if (aufnahme) return aufnahme;
+    if (art === 'lang' || art === 'serie') art = 'fordernd';
     const t = jetzt();
     if (art === 'kurz') {
       // "mrrp?"
@@ -457,6 +500,7 @@ export function createAudio(opts = {}) {
       }
       if (offline) return Promise.resolve(true);
       const p = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+      ladeSamples();
       return p.then(() => {
         if (musikWunsch && !musikTimer) musik(true);
         if (schnurrWunsch && !schnurrKnoten) schnurren(true);

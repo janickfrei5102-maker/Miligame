@@ -50,19 +50,94 @@ Das Spielfeld ist der Grundriss einer echten Wohnung. Die Flächen stammen aus d
 
 Die Wohnungstür führt vom Treppenhaus in den Vorplatz. Treppenhaus und Balkone liegen ausserhalb der Wohnung und gelten damit als "draussen".
 
-### Einrichtung im Wohnzimmer
+Die Plan-Angabe "Teppich" für Zimmer 1 bis 3 ist veraltet: Auf den Fotos liegt dort heller Laminatboden in Holzoptik.
 
-Aus den Fotos:
+## Räume und Einrichtung
 
-- Parkett im Würfelmuster, honigbraun und glänzend.
-- Grauer, grob gewebter Teppich.
-- Hellgraues Sofa mit Holzbeinen und Kissen.
-- Kleiner runder Holztisch.
-- Dunkelgraues Katzenhaus mit weissem Rand und der Aufschrift "No.1".
-- Kratzbaum aus hellem Holz mit Sisalstamm und Liegefläche.
-- Pinker Wäschekorb mit Blumenmuster, gefüllt mit Wäsche.
-- Holz-Hochstuhl.
-- Balkontür aus Glas mit weissem Rahmen. Der Balkon ist mit einem Katzennetz gesichert.
+Grundlage sind Fotos der Wohnung. Welches der drei Zimmer (1, 2, 3) Klavierzimmer, Schlafzimmer und Kinderzimmer ist, steht noch nicht fest.
+
+### Wohnen/Essen
+
+- Boden: honigbraunes Parkett im Würfelmuster, glänzend.
+- Sofa: hellgrau mit Récamiere, Holzbeine, Kissen mit Ginkgo-Muster, darauf zerknüllte Decken.
+- Grauer, grob gewebter Teppich, dreieckiger Holz-Salontisch.
+- Stehlampe mit Dreibein aus Holz und weissem Schirm, daneben eine Bambuspflanze.
+- Weisses Sideboard mit Holzplatte und Uhr.
+- Katzenmöbel: deckenhoher Kratzbaum mit drei Liegeschalen und einer runden Höhle, eine Katzenhöhle in Haifischform mit Zähnen, das dunkelgraue Katzenhaus "No.1", eine Hängematte am Fenster.
+- Futterstelle an der Balkontür: Trinkbrunnen und rosa Napf auf einer Matte.
+- Pinker Wäschekorb mit Blumenmuster, voller Wäsche.
+- Esstisch aus Holz mit vier hochgestellten Stühlen, daneben ein Holz-Hochstuhl.
+- Grosses Fenster mit Lamellenstoren, weisse Vorhänge mit roten Schleifen, hängende Orchideen.
+- Spielküche aus Holz, ein Kindergrill, ein rotes Rutschauto.
+- Saugroboter mit Absaugstation neben dem TV-Möbel.
+- Grosser Fernseher auf weissem Lowboard, daneben ein hoher weisser Schrank.
+- Glastür zum Balkon.
+
+### Küche
+
+- U-förmige Küche mit weissen Fronten, grauer Arbeitsplatte und grauen Bodenplättli.
+- Spülbecken mit Abtropfgitter unter dem Fenster, Blick auf einen Spielplatz.
+- Kochfeld, Backofen, Hochschrank mit Kühlschrank.
+- Am Kühlschrank kleben Kinderzeichnungen (Krake, Schildkröte, Katzen) und eine Grünlilie.
+- Brotkasten auf einem Wandregal, Wasserkocher, Multikocher, Tassen.
+- Offenes Eckregal voller Medikamente und Kleinkram.
+- Weisser Lernturm für das Kind mit einer Hello-Kitty-Malvorlage.
+- Die Küche hat eine Tür zum Wohnzimmer und eine zum Vorplatz.
+
+### Klavierzimmer
+
+- Klavier aus hellem Holz mit Bank, Leselampe und Orchidee.
+- Pflanzenregal mit vielen Orchideen.
+- **Katzenklo** (zwei weisse Haubentoiletten) unter dem Fenster.
+- Aquarium auf einer Kommode.
+- Schreibtisch mit Bürostuhl, Stiften und Papierkram.
+- Wandregal mit Büchern und einer grossen Pflanze.
+
+### Schlafzimmer
+
+- Doppelbett mit hellblauem Leintuch und zerwühlter Decke.
+- Zwei Nachttische mit weissen Lampen.
+- Grosser Schiebetürenschrank in Weiss und Holz.
+- Fenster mit Lamellenstoren, draussen ein Parkplatz.
+
+### Kinderzimmer
+
+- Kinderbett mit vielen Plüschtieren, darunter mehrere Pandas.
+- Laufgitter mit Panda-Muster.
+- Höhle aus einer grauen Decke über einem Wäscheständer.
+- Ein pinker und ein violetter Ballon.
+- Weisse Kommode, Panda-Poster, Spielzeug-Xylophon.
+- Graublaue Vorhänge, Fenster mit Lamellenstoren.
+
+### WC
+
+- Kleiner, weiss geplättelter Raum mit Toilette, Lavabo und Abfalleimer.
+
+### Bad
+
+- Badewanne mit weissem Duschvorhang, darin Badespielzeug mit Quietscheente.
+- Doppellavabo mit Spiegelschrank.
+- Toilette, davor zwei Kindertöpfchen und ein Tritthocker.
+
+### Vorplatz
+
+- Helle Holztüren mit Metallgriffen, Einbauschrank.
+- Durchgang ins Wohnzimmer, Haken mit Schürzen und Taschen.
+
+### Balkon
+
+- Rundum mit einem Katzennetz gesichert.
+- Holzboden in Rot und Grau, Markise.
+- Zwei geflochtene Sessel und ein runder Metalltisch.
+- Viele Pflanzen, ein Hochbeet, Windräder, Kinderstühle.
+- Lampion-Lichterkette in Pastellfarben.
+- Aussicht: Wiese mit Herbstlaub, Spielplatz, Wohnblöcke.
+
+### Weitere Bewohner auf den Fotos
+
+- Eine zweite Katze: braun getigert, kräftiger als Mili. Sie sitzt auf zwei Fotos im Wohnzimmer.
+- Ein Kleinkind, erkennbar an Spielzeug, Töpfchen und Kinderzimmer.
+- Der Saugroboter.
 
 ## Stil
 
@@ -84,6 +159,5 @@ Diese Fragen sind noch nicht festgelegt:
 - Spielziel: Was muss Mili erreichen, und wann ist eine Runde gewonnen oder verloren?
 - Spielmechanik: Wie steuert man Mili, und was tut sie in der Wohnung?
 - Bedrohung: Wer oder was versucht, Mili nach draussen zu bringen?
-- Welche Gegenstände in den übrigen Räumen stehen.
+- Spielt die zweite Katze mit, und wenn ja, wie heisst sie?
 - Perspektive: Draufsicht auf den Grundriss oder Seitenansicht einzelner Räume.
-- Fotos der übrigen Räume fehlen noch.

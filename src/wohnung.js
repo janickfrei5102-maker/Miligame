@@ -445,29 +445,45 @@ function esstisch() {
   const g = new THREE.Group();
   at(g, box(1.4, 0.04, 0.85, M.oak(), 0.01), 0, 0.72, 0, 0.04);
   for (const [x, z] of [[-0.64, -0.36], [0.64, -0.36], [-0.64, 0.36], [0.64, 0.36]]) at(g, box(0.07, 0.72, 0.07, M.oak(), 0.01), x, 0, z, 0.72);
-  // Stuehle hochgestellt
-  for (const [x, z] of [[-0.35, -0.2], [0.35, -0.2], [-0.35, 0.2], [0.35, 0.2]]) {
-    const s = stuhl(true);
-    s.name = 'stuhlOben';
-    s.position.set(x, 0.76, z);
-    s.rotation.y = z < 0 ? 0 : Math.PI;
-    g.add(s);
-  }
-  // Flasche, Glas
+  // Flasche
   at(g, cyl(0.035, 0.035, 0.25, mat('#dfeff5', { transparent: true, opacity: 0.6, roughness: 0.1 }), 12), 0.1, 0.76, 0.05, 0.25);
   return g;
 }
 
-function hochstuhl() {
+// Stokke Tripp Trapp: 79 cm hoch, 49 cm tief, 46 cm breit, Buche natur.
+// Seitenteile als schraeges "L": langer Holm leicht nach vorne geneigt, Kufe nach hinten am Boden.
+// Sitz- und Fussplatte stecken in Nuten zwischen den Holmen, oben zwei Rueckenlehnen-Bretter.
+function trippTrapp() {
   const g = new THREE.Group();
-  for (const x of [-0.22, 0.22]) {
-    const s = box(0.04, 0.8, 0.5, M.lightOak(), 0.01);
-    s.rotation.x = 0.12;
-    at(g, s, x, 0, 0, 0.8);
+  const holz = mat('#d8b07c', { roughness: 0.55 });
+  const neigung = 0.17; // Holm kippt mit dem oberen Ende nach vorne (+z)
+  for (const x of [-0.205, 0.205]) {
+    const holm = box(0.03, 0.8, 0.075, holz, 0.012);
+    holm.rotation.x = neigung;
+    holm.position.set(x, 0.39, -0.06);
+    holm.castShadow = true;
+    g.add(holm);
+    // Kufe am Boden nach hinten
+    at(g, box(0.03, 0.035, 0.46, holz, 0.012), x, 0, -0.2, 0.035);
+    // Nuten (dunkle Striche) andeuten
+    for (let i = 0; i < 5; i++) {
+      const n = box(0.032, 0.006, 0.05, mat('#b38a58'), 0.002);
+      n.rotation.x = neigung;
+      n.position.set(x, 0.12 + i * 0.1, -0.06 + Math.tan(neigung) * (0.12 + i * 0.1 - 0.39));
+      g.add(n);
+    }
   }
-  at(g, box(0.42, 0.03, 0.3, M.lightOak(), 0.01), 0, 0.45, 0.02, 0.03);
-  at(g, box(0.42, 0.03, 0.26, M.lightOak(), 0.01), 0, 0.18, 0.05, 0.03);
-  at(g, box(0.42, 0.06, 0.03, M.lightOak(), 0.01), 0, 0.62, -0.14, 0.06);
+  // Sitzplatte und Fussplatte ragen nach vorne
+  at(g, box(0.41, 0.022, 0.28, holz, 0.008), 0, 0.445, 0.07, 0.022);
+  at(g, box(0.41, 0.022, 0.3, holz, 0.008), 0, 0.2, 0.1, 0.022);
+  // Rueckenlehne: zwei leicht gebogene Bretter oben
+  for (const y of [0.6, 0.7]) {
+    const lehne = box(0.41, 0.055, 0.018, holz, 0.008);
+    lehne.position.set(0, y, -0.06 + Math.tan(neigung) * (y - 0.39) - 0.02);
+    lehne.rotation.x = neigung;
+    lehne.castShadow = true;
+    g.add(lehne);
+  }
   return g;
 }
 
@@ -1176,10 +1192,16 @@ export function buildWohnung() {
   korb.name = 'waeschekorb';
   add(korb, 6.55, 9.75, -15);
   add(futterstelle(), 6.3, 10.12);
+  // Esstisch laengs zum Fenster, Stuehle stehen am Boden
   const tisch = esstisch();
   tisch.name = 'esstisch';
-  add(tisch, 2.95, 10.95);
-  add(hochstuhl(), 4.0, 10.55, 90);
+  add(tisch, 3.1, 11.05, 90);
+  add(stuhl(false), 2.4, 10.7, -90);
+  add(stuhl(false), 2.4, 11.4, -90);
+  add(stuhl(false), 3.8, 11.4, 90);
+  const tt = trippTrapp();
+  tt.name = 'trippTrapp';
+  add(tt, 3.8, 10.7, 90);
   add(haengeOrchidee(), 2.05, 11.75);
   add(haengeOrchidee(), 3.9, 11.7);
   add(tvMoebel(), 2.72, 7.35, -90);

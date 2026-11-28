@@ -65,7 +65,7 @@ Grundlage sind Fotos der Wohnung. Welches der drei Zimmer (1, 2, 3) Klavierzimme
 - Katzenmöbel: deckenhoher Kratzbaum mit drei Liegeschalen und einer runden Höhle, eine Katzenhöhle in Haifischform mit Zähnen, das dunkelgraue Katzenhaus "No.1", eine Hängematte am Fenster.
 - Futterstelle an der Balkontür: Trinkbrunnen und rosa Napf auf einer Matte.
 - Pinker Wäschekorb mit Blumenmuster, voller Wäsche.
-- Esstisch aus Holz mit vier hochgestellten Stühlen, daneben ein Holz-Hochstuhl.
+- Esstisch aus Holz, längs zum Fenster, mit drei Stühlen und einem Tripp Trapp für die Tochter.
 - Grosses Fenster mit Lamellenstoren, weisse Vorhänge mit roten Schleifen, hängende Orchideen.
 - Spielküche aus Holz, ein Kindergrill, ein rotes Rutschauto, ein kleiner lila Puppenwagen, Spielkisten.
 - Saugroboter mit Absaugstation neben dem TV-Möbel.
@@ -167,7 +167,7 @@ Die Tochter darf ausrasten. Ein Wutanfall des Kindes bringt viele Punkte. Die Mu
 
 | Balken | Wer | Was ihn füllt | Was ihn leert | Wenn er voll ist |
 |---|---|---|---|---|
-| Energie | Mili | Nerven, Ruheplätze (siehe unten) | Zeit ohne Nerven und ohne Ruhen | Mili bekommt die Zoomies |
+| Energie | Mili | Nerven, Ruheplätze (siehe unten) | Zeit ohne Nerven und ohne Ruhen | Punkte zählen doppelt (ab 60 %) |
 | Nervpegel | Tochter | Störungen | sinkt langsam, wenn Mili sie in Ruhe lässt | Wutanfall: Kind schreit und weint, viele Punkte, Nervpegel der Mutter steigt stark |
 | Nervpegel | Mutter | Störungen, Gestank, Wutanfälle des Kindes | sinkt langsam, wenn Mili sie in Ruhe lässt | Rauswurf, Runde verloren |
 | Kotdrang | Mili | Zeit | Gang aufs Katzenklo | Mili muss sofort aufs Klo (siehe Katzenklo) |
@@ -185,7 +185,7 @@ Energie lädt sich auf durch:
 
 Fällt die Energie auf null, schläft Mili erschöpft ein, wo sie gerade ist. Sie verliert Zeit, und die NPCs beruhigen sich.
 
-Ist die Energie voll, kann Mili die **Zoomies** auslösen: Für ein paar Sekunden rast sie durch die Wohnung, springt höher und wirft alles herunter, was sie berührt. Das bringt viele Punkte, treibt aber den Nervpegel der Mutter schnell hoch.
+Ist die Energie über 60 %, zählen alle Punkte doppelt. Wer viel nervt, bleibt im Schwung.
 
 ### Verbotene Plätze
 

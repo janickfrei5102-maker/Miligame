@@ -78,7 +78,7 @@ html, body {
 }
 .tasten {
   position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: auto auto; grid-template-areas: 'zoom zoom' 'aktion sprung'; gap: 12px; align-items: end;
+  display: grid; grid-template-columns: auto auto; grid-template-areas: 'aktion sprung'; gap: 12px; align-items: end;
 }
 .taste {
   border: 3px solid var(--rand); border-radius: 50%; box-shadow: var(--schatten); font-family: inherit; font-weight: 700;
@@ -89,8 +89,6 @@ html, body {
 .taste.gedrueckt { transform: translateY(3px); box-shadow: 0 1px 0 rgba(58, 42, 34, 0.35); }
 .taste-sprung { grid-area: sprung; width: 86px; height: 86px; background: #9fd4ec; font-size: 16px; }
 .taste-aktion { grid-area: aktion; width: 98px; height: 98px; background: var(--gelb); font-size: 15px; margin-bottom: 26px; }
-.taste-zoomies { grid-area: zoom; justify-self: end; border-radius: 999px; padding: 8px 16px; background: #ff7aa2; font-size: 17px; animation: puls 0.4s infinite alternate; }
-.taste-zoomies[hidden] { display: none; }
 
 /* ---------------- Overlay */
 .overlay {

@@ -127,7 +127,7 @@ const HILFE = `
     <li><b>Sprung:</b> auf Sofa, Tisch, Betten, Kratzbaum</li>
     <li><b>Aktion:</b> je nach Ort runterwerfen, auf den Schoss, anschmeissen, in Kisten sitzen, kacken …</li>
   </ul>
-  <p class="klein">Tastatur: WASD/Pfeile, Leertaste, E, Shift zum Rennen, Z für Zoomies</p>`;
+  <p class="klein">Tastatur: WASD/Pfeile, Leertaste, E, Shift zum Rennen</p>`;
 
 function starte() {
   audio.unlock?.();

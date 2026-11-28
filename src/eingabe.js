@@ -7,7 +7,6 @@ export function erzeugeEingabe(root) {
     sprung: false, // einmalig gedrueckt (wird nach dem Lesen zurueckgesetzt)
     aktion: false,
     aktionGehalten: false,
-    zoomies: false,
     rennen: false,
   };
 
@@ -72,12 +71,10 @@ export function erzeugeEingabe(root) {
   // ---------------------------------------------------- Tasten
   const tasten = document.createElement('div');
   tasten.className = 'tasten';
-  const zoomBtn = taste('zoomies', 'Zoomies!');
   const aktionBtn = taste('aktion', 'Miau');
   const sprungBtn = taste('sprung', 'Sprung');
-  tasten.append(zoomBtn, aktionBtn, sprungBtn);
+  tasten.append(aktionBtn, sprungBtn);
   root.appendChild(tasten);
-  zoomBtn.hidden = true;
 
   function taste(art, text) {
     const b = document.createElement('button');
@@ -91,7 +88,6 @@ export function erzeugeEingabe(root) {
         zustand.aktion = true;
         zustand.aktionGehalten = true;
       }
-      if (art === 'zoomies') zustand.zoomies = true;
     });
     const hoch = () => {
       b.classList.remove('gedrueckt');
@@ -123,7 +119,6 @@ export function erzeugeEingabe(root) {
       zustand.aktion = true;
       zustand.aktionGehalten = true;
     }
-    if (e.code === 'KeyZ') zustand.zoomies = true;
     tastatur();
   });
   window.addEventListener('keyup', (e) => {
@@ -140,16 +135,13 @@ export function erzeugeEingabe(root) {
     zustand,
     // Einmal-Ereignisse abholen
     hole() {
-      const r = { sprung: zustand.sprung, aktion: zustand.aktion, zoomies: zustand.zoomies };
-      zustand.sprung = zustand.aktion = zustand.zoomies = false;
+      const r = { sprung: zustand.sprung, aktion: zustand.aktion };
+      zustand.sprung = zustand.aktion = false;
       return r;
     },
     setzeAktion(text) {
       const s = aktionBtn.querySelector('span');
       if (s.textContent !== text) s.textContent = text;
-    },
-    zeigeZoomies(an) {
-      zoomBtn.hidden = !an;
     },
     sichtbar(an) {
       zone.style.display = tasten.style.display = an ? '' : 'none';

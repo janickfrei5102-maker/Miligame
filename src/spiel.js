@@ -9,9 +9,8 @@ import {
 const W = {
   gravitation: 14,
   sprung: 5.6,
-  gehen: 1.7,
-  rennen: 3.0,
-  zoomies: 5.0,
+  gehen: 1.0,
+  rennen: 1.9,
   miliHoehe: 0.32,
   miliRadius: 0.11,
   uhrTempo: 1 / 60, // 1 s Spielzeit = 1 Minute auf der Uhr
@@ -33,7 +32,7 @@ const VERSTECKE = [
   { name: 'Kratzbaumhöhle', x: 7.05, z: 10.05, y: 0.33 },
 ];
 const FENSTER = [
-  [5.3, 10.2, 0], [6.3, 10.2, 0], [0.1, 11.75, 0.94], [5.15, 0.4, 0.55], [1.3, 0.3, 0.4], [3.3, 11.6, 0.76], [8.3, 2.9, 0.48],
+  [5.3, 10.2, 0], [6.3, 10.2, 0], [0.1, 11.75, 0.94], [5.15, 0.4, 0.55], [1.3, 0.3, 0.4], [3.1, 11.6, 0.76], [8.3, 2.9, 0.48],
 ];
 const SCHLAFPLAETZE = [
   { x: 7.3, z: 8.0, r: 1.25, yMin: 0.45, text: 'Sofa' },
@@ -44,7 +43,7 @@ const SCHLAFPLAETZE = [
 const KLO = [[1.0, 0.35], [1.6, 0.35]];
 // Wo die Mutter Mili nicht duldet (Tisch, Arbeitsflaechen)
 const MUTTER_VERBOTEN = [
-  { poly: [[2.2, 10.5], [3.7, 10.5], [3.7, 11.4], [2.2, 11.4]], yMin: 0.6, text: 'Esstisch' },
+  { poly: [[2.6, 10.3], [3.6, 10.3], [3.6, 11.8], [2.6, 11.8]], yMin: 0.6, text: 'Esstisch' },
   { poly: [[-1.5, 11.3], [1.05, 11.3], [1.05, 12.0], [-1.5, 12.0]], yMin: 0.6, text: 'Arbeitsfläche' },
   { poly: [[-0.9, 9.1], [0.5, 9.1], [0.5, 9.75], [-0.9, 9.75]], yMin: 0.6, text: 'Arbeitsfläche' },
 ];
@@ -91,7 +90,6 @@ export class Spiel {
       klo: 15 + this.r() * 30,
       kloAlarm: 0,
       letzterGewinn: 0,
-      zoomies: 0,
       landen: 0,
       ziel: null,
       miauCd: 0,
@@ -194,7 +192,7 @@ export class Spiel {
     // ---- Balken
     m.klo = Math.min(100, m.klo + dt * W.kloRate * (m.zustand === 'schlafen' ? 1.5 : 1));
     const ruht = ['schlafen', 'starren', 'versteck', 'kiste', 'schoss'].includes(m.zustand);
-    if (!ruht && this.zeit - m.letzterGewinn > W.energieRuhezeit && m.zoomies <= 0) m.energie -= W.energieVerlust * dt;
+    if (!ruht && this.zeit - m.letzterGewinn > W.energieRuhezeit) m.energie -= W.energieVerlust * dt;
     if (m.zustand === 'schlafen') m.energie += 2.5 * dt;
     if (m.zustand === 'starren') m.energie += 3.5 * dt;
     if (m.zustand === 'versteck') m.energie += 2 * dt;
@@ -207,18 +205,6 @@ export class Spiel {
       this.hud.melde('Mili ist erschöpft eingeschlafen');
       this.fx?.zzz?.(this.mili, 0.55);
     }
-    this.eingabe.zeigeZoomies(m.energie >= 100 && m.zoomies <= 0 && m.zustand === 'frei');
-    if (ein.zoomies && m.energie >= 100 && m.zustand === 'frei') {
-      m.zoomies = 7;
-      this.hud.melde('ZOOMIES!');
-      this.audio?.miau?.('fordernd');
-    }
-    if (m.zoomies > 0) {
-      m.zoomies -= dt;
-      m.energie = Math.max(35, m.energie - (65 / 7) * dt);
-      if (m.zoomies <= 0) m.energie = 35;
-    }
-
     // ---- Kotdrang
     if (m.klo >= 100) {
       if (m.kloAlarm === 0) this.hud.melde('Mili muss dringend aufs Klo!', 3);
@@ -269,7 +255,7 @@ export class Spiel {
     }
 
     // ---- Freie Bewegung
-    const tempo = m.zoomies > 0 ? W.zoomies : Math.hypot(st.x, st.y) > 0.85 ? W.rennen : W.gehen;
+    const tempo = Math.hypot(st.x, st.y) > 0.85 ? W.rennen : W.gehen;
     const ix = st.x;
     const iz = -st.y;
     const staerke = Math.min(1, Math.hypot(ix, iz));
@@ -287,7 +273,7 @@ export class Spiel {
 
     // Sprung und Schwerkraft
     if (ein.sprung && m.amBoden) {
-      m.vy = W.sprung * (m.zoomies > 0 ? 1.15 : 1);
+      m.vy = W.sprung;
       m.amBoden = false;
       this.audio?.sprung?.();
     }
@@ -316,14 +302,10 @@ export class Spiel {
     const v = Math.hypot(vx, vz);
     if (!m.amBoden) m.anim = 'sprung';
     else if (m.landen > 0) m.anim = 'landen';
-    else if (m.zoomies > 0 && v > 0.3) m.anim = 'zoomies';
     else if (v > 2.2) m.anim = 'rennen';
     else if (v > 0.2) m.anim = 'laufen';
     else if (m.animTimer <= 0) m.anim = 'sitzen';
     m.tempo = v;
-
-    // Zoomies werfen alles um
-    if (m.zoomies > 0) this.zoomiesChaos(dt);
 
     // ---- Aktion
     const k = this.kontext();
@@ -555,27 +537,6 @@ export class Spiel {
       this.neuerStink(haufen.position.x, haufen.position.z, 1.8, 'unfall', haufen);
       this.gewinn(60, 'Unfall!', m.pos);
       this.hud.melde('Oh nein, ein Unfall!', 2);
-    }
-  }
-
-  zoomiesChaos(dt) {
-    const p = this.m.pos;
-    for (const g of this.gegen.liste) {
-      if (g.zustand !== 'steht') continue;
-      const gp = g.obj.position;
-      if (d2(p.x, p.z, gp.x, gp.z) < 0.55 && Math.abs(gp.y - p.y) < 0.7) {
-        const dir = new THREE.Vector3(gp.x - p.x, 0, gp.z - p.z).normalize();
-        this.gegen.schubsen(g, dir);
-      }
-    }
-    for (const N of Object.values(this.n)) {
-      const q = N.huelle.position;
-      N.zoomCd = (N.zoomCd ?? 0) - dt;
-      if (d2(p.x, p.z, q.x, q.z) < 1.0 && N.zoomCd <= 0) {
-        N.zoomCd = 1;
-        this.stoere(N, 6, 'zoomies');
-      }
-      if (!N.t?.schlaeft && N.key === 'mutter') this.nerv(N, 1.5 * dt);
     }
   }
 

@@ -160,9 +160,46 @@ Diese Figuren werden vom Spiel gesteuert. Mili kann nicht mit ihnen tauschen.
 
 ### Ziel
 
-Man spielt immer Mili. Mili will die Mutter und die Tochter so stark nerven, dass sie ausrasten. Ihr Mittel ist Aufdringlichkeit: Sie stört die beiden bei allem, was sie gerade tun.
+Man spielt immer Mili. Mili nervt Mutter und Tochter mit Aufdringlichkeit: Sie stört die beiden bei allem, was sie gerade tun. Jede Störung bringt Chaos-Punkte. Ziel ist eine möglichst hohe Punktzahl, bevor Mili aus der Wohnung fliegt.
 
-Jeder NPC hat einen Nervpegel. Jede Störung füllt ihn. Ist er voll, rastet der NPC aus.
+Die Tochter darf ausrasten. Ein Wutanfall des Kindes bringt viele Punkte. Die Mutter darf das nicht: Rastet sie aus, wirft sie Mili hinaus, und die Runde ist verloren. Das Spiel lebt von dieser Spannung. Mili muss die Mutter knapp unter dem Ausrasten halten.
+
+### Drei Balken
+
+| Balken | Wer | Was ihn füllt | Was ihn leert | Wenn er voll ist |
+|---|---|---|---|---|
+| Energie | Mili | Nerven, Ruheplätze (siehe unten) | Zeit ohne Nerven und ohne Ruhen | Mili bekommt die Zoomies |
+| Nervpegel | Tochter | Störungen | sinkt langsam, wenn Mili sie in Ruhe lässt | Wutanfall: Kind schreit und weint, viele Punkte, Nervpegel der Mutter steigt stark |
+| Nervpegel | Mutter | Störungen, Gestank, Wutanfälle des Kindes | sinkt langsam, wenn Mili sie in Ruhe lässt | Rauswurf, Runde verloren |
+| Kotdrang | Mili | Zeit | Gang aufs Katzenklo | Mili muss sofort aufs Klo (siehe Katzenklo) |
+
+### Energie
+
+Energie ist Milis Antrieb. Sie sinkt stetig, solange Mili niemanden nervt und auch nicht ruht. Wer nur herumläuft, wird müde.
+
+Energie lädt sich auf durch:
+
+- **Nerven:** jede erfolgreiche Störaktion. Das ist die schnellste Quelle.
+- **In einer Kiste sitzen, wo sie nicht darf:** Wäschekorb mit frischer Wäsche, Karton, Spielzeugkiste, Spülbecken, Esstisch, Wäschestapel auf dem Sofa. Lädt schnell, nervt aber oft nebenbei die Mutter.
+- **Aus dem Fenster starren:** an den Fenstern und an der Balkontür. Draussen fliegen Vögel vorbei. Lädt mittel und ist sicher.
+- **Schlafen:** im Katzenhaus "No.1", in den Schalen am Kratzbaum, auf dem Sofa, im Bett. Lädt langsam, aber die Zeit läuft weiter: Der Kotdrang steigt, und die Nervpegel der NPCs sinken.
+
+Fällt die Energie auf null, schläft Mili erschöpft ein, wo sie gerade ist. Sie verliert Zeit, und die NPCs beruhigen sich.
+
+Ist die Energie voll, kann Mili die **Zoomies** auslösen: Für ein paar Sekunden rast sie durch die Wohnung, springt höher und wirft alles herunter, was sie berührt. Das bringt viele Punkte, treibt aber den Nervpegel der Mutter schnell hoch.
+
+### Die Mutter und der Rauswurf
+
+Der Nervpegel der Mutter hat Stufen, die man ihr ansieht:
+
+| Stufe | Verhalten |
+|---|---|
+| entspannt | macht ihre Tätigkeit, schiebt Mili höchstens sanft weg |
+| genervt | schimpft, seufzt laut, scheucht Mili vom Tisch |
+| wütend | unterbricht ihre Tätigkeit und jagt Mili. Erwischt sie Mili, sperrt sie sie ins Klavierzimmer und schliesst die Tür. Mili muss sich verstecken: unter dem Bett, in der Haifischhöhle, in der Deckenhöhle. |
+| rastet aus | packt Mili und wirft sie hinaus ins Treppenhaus oder auf den Balkon. Mili hasst draussen. Runde verloren. |
+
+Der Rauswurf ist der Moment, in dem Milis Abneigung gegen draussen zählt. Die Kamera zeigt Mili entsetzt vor der geschlossenen Tür.
 
 ### Steuerung
 
@@ -253,7 +290,5 @@ Mili muss regelmässig aufs Katzenklo im Klavierzimmer. Ein Kotdrang-Balken fül
 
 Diese Fragen sind noch nicht festgelegt:
 
-- Was passiert, wenn ein NPC ausrastet? Endet dann die Runde, gibt es Punkte, oder wird Mili zur Strafe auf den Balkon gesetzt?
-- Gibt es ein Zeitlimit pro Runde?
-- Welche Rolle spielt Milis Abneigung gegen draussen in der Mechanik?
+- Gibt es ein Zeitlimit pro Runde, zum Beispiel einen Tag von morgens bis nachts, oder läuft die Runde bis zum Rauswurf?
 - Spielt die zweite Katze mit, und wenn ja, wie heisst sie?

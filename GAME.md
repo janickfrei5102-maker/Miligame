@@ -44,11 +44,10 @@ Das Spielfeld ist der Grundriss einer echten Wohnung. Die Flächen stammen aus d
 | Küche | unten links | 8.5 m² | Plättli |
 | Bad | links Mitte | 4.5 m² | Plättli |
 | WC | links, neben dem Bad | 1.8 m² | Plättli |
-| Balkon oben | rechts oben, ausserhalb von Zimmer 3 | klein | |
-| Balkon unten | unten, ausserhalb von Wohnen/Essen | klein | |
+| Balkon | unten, ausserhalb von Wohnen/Essen, mit Katzennetz | ca. 3.2 x 1.8 m | Holzrost |
 | Treppenhaus | links, ausserhalb der Wohnung | | |
 
-Die Wohnungstür führt vom Treppenhaus in den Vorplatz. Treppenhaus und Balkone liegen ausserhalb der Wohnung und gelten damit als "draussen".
+Die Wohnungstür führt vom Treppenhaus in den Vorplatz. Treppenhaus und Balkon liegen ausserhalb der Wohnung und gelten damit als "draussen".
 
 Die Plan-Angabe "Teppich" für Zimmer 1 bis 3 ist veraltet: Auf den Fotos liegt dort heller Laminatboden in Holzoptik.
 

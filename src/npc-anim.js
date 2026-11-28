@@ -680,14 +680,14 @@ function kindVerscheuchen(a, info) {
   // every second beat a little hop with both feet
   const hopU = (T * takt * 0.5) % 1;
   const hop = hopU > 0.5 ? max(0, sin(TAU * (hopU - 0.5))) : 0;
-  p.Hy += 0.045 * k * hop;
+  p.Hy += 0.06 * k * hop;
   if (hop > 0) {
     p.kL += 0.5 * hop; p.fL = -0.4 * hop;
   }
   const flap = 0.25 * sin(TAU * takt * 2 * T) * (1 - hoch); // fast flapping while down
   p.aLx = p.aRx = lerp(-0.7, -2.7, hoch) - p.P * 0.6 + flap * k;
-  p.aLz = d.armSpread + 0.25 + 0.35 * hoch;
-  p.aRz = d.armSpread + 0.25 + 0.35 * hoch;
+  p.aLz = d.armSpread + 0.3 + 0.6 * hoch;
+  p.aRz = d.armSpread + 0.3 + 0.6 * hoch;
   p.eL = p.eR = -0.25 - 0.35 * hoch;
   p.aLy = p.aRy = 0.2;
   p.Hz = 0.04 * k * (1 - hoch);
@@ -712,7 +712,7 @@ function kindSchuetteln(a, info) {
   const ruck = sin(w * 0.5 * T + 0.7); // slower whole-body heave
   p.P = 0.78 + 0.06 * k * ruck;
   p.Hy = d.hipY * 0.8;
-  p.Hz = -0.03 + 0.03 * k * s;
+  p.Hz = -0.03 + 0.045 * k * s;
   for (const [side, fz] of [['L', 0.06], ['R', 0.0]]) {
     const r = ik(d, -p.Hy, fz - p.Hz);
     bein(p, side, r.th, r.kn, 0);
@@ -725,8 +725,8 @@ function kindSchuetteln(a, info) {
   p.aLz = d.armSpread - 0.12 + 0.1 * k * c;
   p.aRz = d.armSpread - 0.12 - 0.1 * k * c;
   p.eL = p.eR = -0.25 + 0.2 * k * s;
-  p.roll = 0.12 * k * c;
-  p.yaw = 0.08 * k * ruck;
+  p.roll = 0.16 * k * c;
+  p.yaw = 0.12 * k * ruck;
   p.hx = -0.55 + 0.1 * k * s; // look at the cat
   p.hy = 0.15 * k * sin(w * 0.5 * T);
   p.hz = -p.roll * 1.2 + 0.08 * k * s;

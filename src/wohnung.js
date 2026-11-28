@@ -473,7 +473,8 @@ function tvMoebel() {
   at(g, box(0.02, 0.4, 0.01, mat('#e3e0d8'), 0.003), 0, 0.14, 0.226, 0.4);
   for (const [x, z] of [[-0.75, -0.18], [0.75, -0.18], [-0.75, 0.18], [0.75, 0.18]]) at(g, cyl(0.015, 0.015, 0.1, M.steel(), 8), x, 0, z, 0.1);
   // Fernseher
-  at(g, box(1.25, 0.72, 0.05, M.dark(), 0.01), 0, 0.7, -0.05, 0.72);
+  const bild = at(g, box(1.25, 0.72, 0.05, new THREE.MeshStandardMaterial({ color: '#1c1d20', roughness: 0.3 }), 0.01), 0, 0.7, -0.05, 0.72);
+  bild.name = 'tvBild';
   at(g, box(0.5, 0.02, 0.2, M.dark(), 0.005), 0, 0.61, -0.02, 0.02);
   at(g, box(0.04, 0.1, 0.04, M.dark(), 0.005), 0, 0.62, -0.05, 0.1);
   // Rosa Rucksack
@@ -1104,13 +1105,17 @@ export function buildWohnung() {
   add(stehlampe(), 7.85, 6.85);
   add(sideboard(), 5.75, 6.62, ANG_Z3);
   add(pflanze(1.1), 6.85, 6.85);
-  add(rutschauto(), 5.0, 6.75, 10);
+  const auto = rutschauto();
+  auto.name = 'rutschauto';
+  add(auto, 5.0, 6.75, 10);
   add(kratzbaum(), 7.05, 10.05);
   add(haiHoehleMitHaus(), 7.25, 9.45, ANG_OST + 90);
-  add(waeschekorb(), 6.55, 9.75, -15);
+  const korb = waeschekorb();
+  korb.name = 'waeschekorb';
+  add(korb, 6.55, 9.75, -15);
   add(futterstelle(), 6.3, 10.12);
   add(esstisch(), 2.95, 10.95);
-  add(hochstuhl(), 4.0, 10.55, 200);
+  add(hochstuhl(), 4.0, 10.55, 90);
   add(haengeOrchidee(), 2.05, 11.75);
   add(haengeOrchidee(), 3.9, 11.7);
   add(tvMoebel(), 2.72, 7.35, -90);
@@ -1172,12 +1177,3 @@ export function buildWohnung() {
 
   return root;
 }
-
-// Wo Mili am Anfang sitzt (auf dem Teppich)
-export const MILI_START = { x: 5.75, z: 8.75, rotDeg: 15 };
-
-// Startpositionen der NPCs: Mutter kocht in der Kueche, Tochter spielt an der Spielkueche
-export const NPC_START = {
-  mutter: { x: 0.45, z: 10.95, rotDeg: 0 },
-  tochter: { x: 2.6, z: 9.35, rotDeg: 90 },
-};

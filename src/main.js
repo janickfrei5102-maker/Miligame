@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { buildWohnung, MILI_START, NPC_START } from './wohnung.js';
+import { buildWohnung } from './wohnung.js';
 import { createMutter, createTochter } from './npcs.js';
+import { waehleSzene, wendeSzeneAn } from './szenen.js';
 import { createMili } from './mili.js';
 
 const params = new URLSearchParams(location.search);
@@ -20,7 +21,8 @@ scene.background = new THREE.Color('#bfe0ef');
 scene.fog = new THREE.Fog('#bfe0ef', 45, 110);
 
 // Licht: weicher Himmel plus warme Nachmittagssonne
-scene.add(new THREE.HemisphereLight('#fff6e8', '#9db38a', 1.5));
+const hemi = new THREE.HemisphereLight('#fff6e8', '#9db38a', 1.5);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff1dc', 2.2);
 sun.position.set(-6, 14, 16);
 sun.target.position.set(4, 0, 6);
@@ -35,33 +37,34 @@ sun.shadow.normalBias = 0.02;
 sun.shadow.radius = 4;
 scene.add(sun, sun.target);
 
-scene.add(buildWohnung());
+const wohnung = buildWohnung();
+scene.add(wohnung);
 
 const mili = createMili();
-mili.position.set(MILI_START.x, 0.02, MILI_START.z);
-mili.rotation.y = -THREE.MathUtils.degToRad(MILI_START.rotDeg);
 mili.scale.setScalar(1.6); // im Spiel etwas groesser als real, damit man sie am Handy gut sieht
 scene.add(mili);
 
 const npcs = { mutter: createMutter(), tochter: createTochter() };
-for (const [key, obj] of Object.entries(npcs)) {
-  const p = NPC_START[key];
-  obj.position.set(p.x, 0, p.z);
-  obj.rotation.y = -THREE.MathUtils.degToRad(p.rotDeg);
-  scene.add(obj);
-}
+const szene = waehleSzene({
+  seed: params.has('seed') ? Number(params.get('seed')) : Date.now(),
+  zeit: params.get('zeit') || undefined,
+});
+wendeSzeneAn(szene, { scene, wohnung, hemi, sonne: sun, npcs, mili });
+console.log(`Szene: ${szene.zeit}, Mutter ${szene.mutter.name}, Tochter ${szene.tochter.name}`);
+window.__szene = szene;
 
 // Kamera: Uebersicht von schraeg oben (Sueden), oder Nahansicht auf Mili mit ?view=mili
 const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100);
 function setView() {
   const view = params.get('view') || 'overview';
   const aspect = window.innerWidth / window.innerHeight;
-  if (view === 'kueche') {
-    camera.position.set(1.0, 3.0, 8.6);
-    camera.lookAt(0.6, 0.7, 11.0);
-  } else if (view === 'mili') {
-    camera.position.set(MILI_START.x - 0.4, 2.3, MILI_START.z + 1.55);
-    camera.lookAt(MILI_START.x, 0.35, MILI_START.z - 0.1);
+  const nah = { mili: [mili.position, 0.35], mutter: [scene.getObjectByName('mutter-platz')?.position, 0.7], tochter: [scene.getObjectByName('tochter-platz')?.position, 0.45] }[view];
+  if (nah && nah[0]) {
+    // Nahansicht von schraeg oben (Sueden)
+    const p = nah[0];
+    camera.fov = 40;
+    camera.position.set(p.x - 0.6, 2.9, p.z + 2.4);
+    camera.lookAt(p.x, nah[1], p.z);
   } else {
     // Ganze Wohnung im Bild, auch im Hochformat
     // Abstand so waehlen, dass die ganze Breite (ca. 12 m) ins Bild passt

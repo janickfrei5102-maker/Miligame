@@ -669,7 +669,7 @@ function kindVerscheuchen(a, info) {
   const takt = 1.9 + 0.8 * k; // swipes per second
   const u = (T * takt) % 1;
   // swipe: arms snap up (0..0.35), then slam down toward the cat (0.35..0.6), hold, repeat
-  const hoch = sstep(0, 0.3, u) * (1 - sstep(0.35, 0.55, u));
+  const hoch = sstep(0, 0.22, u) * (1 - sstep(0.45, 0.62, u));
   p.P = 0.18 + 0.2 * k * (1 - hoch) ;
   // stamping: right foot lifts while the arms go up and slams down with the swipe
   const lift = hoch * (0.6 + 0.4 * k);
@@ -720,10 +720,11 @@ function kindSchuetteln(a, info) {
   p.lLz = p.lRz = 0.2;
   p.Hy += 0.012 * k * abs(c);
   // arms reach down/forward to the rim and pump push-pull
-  p.aLx = p.aRx = -0.62 - 0.3 * k * s;
-  p.aLz = d.armSpread - 0.02 + 0.12 * k * c;
-  p.aRz = d.armSpread - 0.02 - 0.12 * k * c;
-  p.eL = p.eR = -0.35 + 0.3 * k * s;
+  const greif = info.griffWinkel ?? -1.05; // world angle of the arms (- = forward)
+  p.aLx = p.aRx = greif - p.P - 0.22 * k * s;
+  p.aLz = d.armSpread - 0.12 + 0.1 * k * c;
+  p.aRz = d.armSpread - 0.12 - 0.1 * k * c;
+  p.eL = p.eR = -0.25 + 0.2 * k * s;
   p.roll = 0.12 * k * c;
   p.yaw = 0.08 * k * ruck;
   p.hx = -0.55 + 0.1 * k * s; // look at the cat

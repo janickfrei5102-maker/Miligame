@@ -79,15 +79,16 @@ function idleLook(t) {
 }
 
 // Walk / run leg cycle on top of a standing pose.
-function legCycle(p, phase, offsets, A, lift) {
+function legCycle(p, phase, offsets, A, lift, frontHigh = 0) {
   const legs = [['hl', offsets[0]], ['fl', offsets[1]], ['hr', offsets[2]], ['fr', offsets[3]]];
   for (const [key, off] of legs) {
     const th = TAU * (phase + off);
     const s = Math.sin(th);
     const sw = Math.max(0, Math.cos(th)); // swing (leg travelling forward, lifted)
     if (key[0] === 'f') {
-      const a1 = STAND_FRONT[0] + 0.2 + A * s;
-      const a2 = STAND_FRONT[1] - 0.2 + A * s - lift * 1.2 * sw;
+      // frontHigh: Mili's "marching" habit of lifting the front paws too high
+      const a1 = STAND_FRONT[0] + 0.2 + A * s + frontHigh * 0.6 * sw;
+      const a2 = STAND_FRONT[1] - 0.2 + A * s - lift * 1.2 * sw - frontHigh * 0.5 * sw;
       p[key] = [a1, a2, a2 * 0.6 - lift * 0.4 * sw];
     } else {
       const h1 = STAND_HIND[0] + A * s;
@@ -116,21 +117,56 @@ const POSES = {
   },
 
   laufen(t, A) {
+    // Mili's own gait: plodding, a little clumsy and sad ("tapsig"). The front
+    // paws are lifted too high with a strongly bent elbow (like marching) and
+    // placed down deliberately; the head hangs low and bobs with each front
+    // step, the tail droops, the body sways a little.
     const p = standPose(t);
     const sp = A.speed;
-    legCycle(p, A.walkPhase, [0, 0.25, 0.5, 0.75], 0.28 + 0.12 * Math.min(sp, 1.5), 0.6);
-    const ph = TAU * A.walkPhase;
-    p.by += 0.005 * Math.sin(2 * ph);
-    p.roll = 0.035 * Math.sin(ph);
-    p.headUp = 0.02 * Math.sin(2 * ph + 0.5);
-    Object.assign(p, upTail(t, 1.0, 0.12, 0.3));
+    const ph = A.walkPhase;
+    const amp = 0.24 + 0.1 * Math.min(sp, 1.5);
+    legCycle(p, ph, [0, 0.25, 0.5, 0.75], amp, 0.45); // hind legs (front overwritten below)
+    let bob = 0;
+    for (const [key, off] of [['fl', 0.25], ['fr', 0.75]]) {
+      const u = (ph + off) % 1;
+      const SW = 0.42; // swing share of the cycle
+      if (u < SW) {
+        const s = u / SW;
+        const lift = Math.sin(Math.PI * s);
+        const reach = THREE.MathUtils.smoothstep(s, 0, 1);
+        const a1 = -0.45 + 0.85 * reach + 1.5 * lift; // upper arm swings forward and UP
+        const a2 = a1 + 0.2 - 1.9 * lift; // forearm hangs down from the raised elbow
+        p[key] = [a1, a2, a2 - 0.7 * lift]; // toes droop while the paw is in the air
+        bob = Math.max(bob, Math.sin(Math.PI * Math.min(1, s * 1.15)));
+      } else {
+        const s = (u - SW) / (1 - SW);
+        const a1 = 0.4 - 0.85 * s;
+        // deliberate placement: paw lands flat, slight "stomp" at contact
+        const stomp = Math.exp(-s * 18);
+        p[key] = [a1, a1 + 0.2 + 0.1 * stomp, 0];
+      }
+    }
+    const th = TAU * ph;
+    p.by += 0.004 * Math.cos(2 * th) - 0.006;
+    p.roll = 0.06 * Math.sin(th + 0.4);
+    p.sway = 0.04 * Math.sin(th);
+    p.neck = 1.05;
+    p.headUp = -0.18 - 0.1 * bob;
+    p.headRoll = 0.05 * Math.sin(th);
+    p.earBack = 0.15;
+    p.lid = 0.22;
+    const tx = new Array(NB).fill(0.035);
+    const ty = new Array(NB).fill(0);
+    tx[0] = -0.6; // drooping tail, low behind her
+    for (let k = 1; k < NB; k++) ty[k] = 0.07 * Math.sin(th - k * 0.45);
+    Object.assign(p, { tx, ty });
     return p;
   },
 
   rennen(t, A) {
     const p = standPose(t);
     const ph = A.gallopPhase;
-    legCycle(p, ph, [0.5, 0.0, 0.58, 0.08], 0.75, 0.9);
+    legCycle(p, ph, [0.5, 0.0, 0.58, 0.08], 0.75, 0.9, 0.55);
     const th = TAU * ph;
     p.P = STAND.P + 0.13 * Math.sin(th + 0.6);
     p.by = STAND.by + 0.015 * Math.abs(Math.sin(th));
@@ -462,7 +498,7 @@ export function animateMili(mili, zustand, dt, info = {}) {
   const sp = info.speed ?? (zustand === 'rennen' ? 3 : zustand === 'zoomies' ? 4 : 0.6);
   A.speed += (sp - A.speed) * (1 - Math.exp(-dt * 6));
   A.vy = info.vy ?? A.vy;
-  const walkHz = Math.min(3.2, 0.7 + 1.6 * Math.abs(A.speed));
+  const walkHz = Math.min(2.6, 0.55 + 1.25 * Math.abs(A.speed)); // plodding cadence
   const gallopHz = Math.min(4.2, 1.9 + 0.35 * Math.abs(A.speed)) * (zustand === 'zoomies' ? 1.25 : 1);
   A.walkPhase = (A.walkPhase + dt * walkHz) % 1;
   A.gallopPhase = (A.gallopPhase + dt * gallopHz) % 1;

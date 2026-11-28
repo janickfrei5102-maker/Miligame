@@ -64,6 +64,13 @@ Aus den Fotos:
 - Holz-Hochstuhl.
 - Balkontür aus Glas mit weissem Rahmen. Der Balkon ist mit einem Katzennetz gesichert.
 
+## Stil
+
+- Grafik: einfache Comic-Grafik mit klaren Umrissen und flachen Farben.
+- Die Wohnung wird nach Fotos der echten Räume nachgebaut, vereinfacht und leicht überzeichnet.
+- Mili bleibt an Fell, Schwanz und Augen erkennbar, wird aber als Comicfigur gezeichnet.
+- Ton: Das Spiel soll vor allem lustig sein. Situationskomik, übertriebene Reaktionen und Milis Abscheu vor draussen tragen den Humor.
+
 ## Plattform
 
 - Läuft im Browser, ohne Installation.
@@ -78,4 +85,5 @@ Diese Fragen sind noch nicht festgelegt:
 - Spielmechanik: Wie steuert man Mili, und was tut sie in der Wohnung?
 - Bedrohung: Wer oder was versucht, Mili nach draussen zu bringen?
 - Welche Gegenstände in den übrigen Räumen stehen.
-- Grafikstil (z.B. Draufsicht auf den Grundriss oder Seitenansicht einzelner Räume) und Ton.
+- Perspektive: Draufsicht auf den Grundriss oder Seitenansicht einzelner Räume.
+- Fotos der übrigen Räume fehlen noch.

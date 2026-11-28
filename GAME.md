@@ -132,10 +132,28 @@ Grundlage sind Fotos der Wohnung. Welches der drei Zimmer (1, 2, 3) Klavierzimme
 - Lampion-Lichterkette in Pastellfarben.
 - Aussicht: Wiese mit Herbstlaub, Spielplatz, Wohnblöcke.
 
-### Weitere Bewohner auf den Fotos
+## Weitere Bewohner (NPCs)
 
-- Eine zweite Katze: braun getigert, kräftiger als Mili. Sie sitzt auf zwei Fotos im Wohnzimmer.
-- Ein Kleinkind, erkennbar an Spielzeug, Töpfchen und Kinderzimmer.
+Diese Figuren werden vom Spiel gesteuert. Mili kann nicht mit ihnen tauschen.
+
+### Mutter
+
+- Erwachsene Frau, schlank.
+- Schulterlange, glatte dunkelbraune Haare mit hellen honigbraunen Strähnen, Seitenscheitel.
+- Dunkelbraune Augen, freundliches Lächeln.
+- Kleidung: lange hellrosa Strickjacke über einem schwarzen Oberteil, dunkle Hose.
+
+### Tochter
+
+- Drei Jahre alt.
+- Dunkelbrauner Bob mit geradem Pony, etwas zerzaust.
+- Grosse dunkelbraune Augen, oft mit offenem Mund und frechem Gesichtsausdruck.
+- Kleidung: hellrosa geripptes Langarmshirt mit rosa Tüll-Tutu.
+- Ihr gehören das Kinderzimmer, die Spielküche, das Rutschauto, der Lernturm und die Töpfchen im Bad.
+
+### Weitere auf den Fotos
+
+- Eine zweite Katze: braun getigert, kräftiger als Mili. Ob sie mitspielt, ist offen.
 - Der Saugroboter.
 
 ## Stil

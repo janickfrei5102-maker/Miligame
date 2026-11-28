@@ -797,6 +797,7 @@ export class Spiel {
         this.jagenUpdate(N, dt);
         break;
       case 'tragen':
+      case 'rauswurf':
         this.folgeWeg(N, dt);
         break;
       case 'schuetteln':
@@ -1202,6 +1203,7 @@ export class Spiel {
     this.mili.visible = true;
     if (this.m.zustand === 'versteck' || this.m.zustand === 'kiste' || this.m.zustand === 'schoss') this.verlassePlatz(false);
     this.hud.melde('MAMA RASTET AUS!', 3);
+    this.tuerZu = Math.min(this.tuerZu, 0.01);
     this.fx?.wutDampf?.(M.modell, M.hoehe + 0.1);
     this.audio?.ausraster?.();
     const m = this.m;
@@ -1283,7 +1285,7 @@ export class Spiel {
     if (m.zustand === 'getragen') {
       const M = this.n.mutter;
       const h = this.anim.haende?.(M.modell);
-      if (h) m.pos.copy(h[0]).add(h[1]).multiplyScalar(0.5).add(new THREE.Vector3(0, -0.35, 0));
+      if (h?.links) m.pos.copy(h.links).add(h.rechts).multiplyScalar(0.5).add(new THREE.Vector3(0, -0.3, 0));
       else m.pos.copy(M.huelle.localToWorld(new THREE.Vector3(0, 0.75, 0.35)));
       m.yaw = M.huelle.rotation.y;
     }
@@ -1302,8 +1304,8 @@ export class Spiel {
     for (const N of Object.values(this.n)) {
       const { zustand, gesicht } = this.npcZustand(N);
       if (this.anim.npc) {
-        this.anim.npc(N.modell, zustand, dt, { speed: N.laeuft ?? 0, sitzHoehe: N.t?.sitz, liegeHoehe: N.t?.liege });
-        this.anim.gesicht?.(N.modell, gesicht);
+        this.anim.npc(N.modell, zustand, dt, { speed: N.laeuft ?? 0, sitzHoehe: zustand === 'rutschauto' ? 0.22 : N.t?.sitz, liegeHoehe: N.t?.liege, intensitaet: N.modus === 'wutanfall' ? 1.3 : 1 });
+        this.anim.gesicht?.(N.modell, gesicht === 'neutral' ? null : gesicht);
       } else {
         const pose = this.ersatzPose(N, zustand);
         if (pose !== N.poseAlt) {

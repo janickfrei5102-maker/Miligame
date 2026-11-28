@@ -147,7 +147,7 @@ const RASTER = { x0: -1.8, z0: -0.4, schritt: 0.15, nx: 76, nz: 88 };
 function baueRaster(collider) {
   const { x0, z0, schritt, nx, nz } = RASTER;
   const frei = new Uint8Array(nx * nz);
-  const radius = 0.2;
+  const radius = 0.1;
   for (let iz = 0; iz < nz; iz++) {
     for (let ix = 0; ix < nx; ix++) {
       const x = x0 + ix * schritt;
@@ -165,7 +165,27 @@ function baueRaster(collider) {
       frei[iz * nx + ix] = ok ? 1 : 0;
     }
   }
-  return { ...RASTER, frei };
+  // Nur Zellen behalten, die von der Wohnungsmitte aus erreichbar sind (draussen faellt weg)
+  const erreichbar = new Uint8Array(nx * nz);
+  const start = Math.round((8.0 - z0) / schritt) * nx + Math.round((4.0 - x0) / schritt);
+  const stapel = [start];
+  erreichbar[start] = 1;
+  while (stapel.length) {
+    const i = stapel.pop();
+    const ix = i % nx;
+    const iz = Math.floor(i / nx);
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const jx = ix + dx;
+      const jz = iz + dz;
+      if (jx < 0 || jz < 0 || jx >= nx || jz >= nz) continue;
+      const j = jz * nx + jx;
+      if (frei[j] && !erreichbar[j]) {
+        erreichbar[j] = 1;
+        stapel.push(j);
+      }
+    }
+  }
+  return { ...RASTER, frei: erreichbar };
 }
 
 function abstandPoly(x, z, poly) {

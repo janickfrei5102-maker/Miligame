@@ -84,7 +84,7 @@ function neueRunde() {
     }
     fx.alleStoppen?.();
     const auto = wohnung.getObjectByName('rutschauto');
-    auto?.position.set(5.0, 0, 6.75);
+    auto?.position.set(3.95, 0, 6.95);
   }
   const seed = params.has('seed') ? Number(params.get('seed')) : Date.now();
   const szene = waehleSzene({ seed, zeit: params.get('zeit') || undefined });

@@ -97,74 +97,136 @@ function gradientCone(radius, height, baseColor, tipColor, start = 0.35) {
   return g;
 }
 
-function buildBody(group) {
+// Sitting rest pose of the body group (pivot near the hips). The animation
+// module moves this group between sitting / standing / lying poses.
+export const MILI_SIT_BODY = { x: 0, y: 0.0578, z: -0.025, pitch: 0.1 };
+
+function latheFromProfile(profile, samples = 40, segments = 32) {
+  const curve2 = new THREE.SplineCurve(profile.map(([x, y]) => new THREE.Vector2(x, y)));
+  const pts = curve2.getPoints(samples);
+  pts[0].set(0, 0);
+  pts[pts.length - 1].x = 0;
+  return new THREE.LatheGeometry(pts, segments);
+}
+
+// Torso parts, built in root coordinates (sitting pose); attached to rig later.
+function buildTorsoParts() {
   const fur = mat(COLORS.fur);
   const white = mat(COLORS.white);
+  const parts = {};
 
-  // Main body: one smooth, slim lathe column (gently tapering toward the neck)
-  const profile = [
+  // Main body: one smooth, slim lathe column (gently tapering toward the neck).
+  // Morph target 0 = "standing" shape (thinner rump, fuller chest) used when the
+  // body is horizontal.
+  const sitProfile = [
     [0.0, 0.0], [0.04, 0.004], [0.06, 0.022], [0.068, 0.055], [0.068, 0.095],
     [0.062, 0.145], [0.054, 0.195], [0.046, 0.245], [0.04, 0.285], [0.035, 0.315], [0.0, 0.33],
   ];
-  const curve2 = new THREE.SplineCurve(profile.map(([x, y]) => new THREE.Vector2(x, y)));
-  const lathePts = curve2.getPoints(48);
-  lathePts[0].set(0, 0);
-  lathePts[lathePts.length - 1].x = 0;
-  const torso = mesh(new THREE.LatheGeometry(lathePts, 48), fur, 'torso');
+  const standProfile = [
+    [0.0, 0.0], [0.032, 0.006], [0.046, 0.025], [0.053, 0.055], [0.056, 0.095],
+    [0.058, 0.145], [0.057, 0.195], [0.051, 0.245], [0.044, 0.285], [0.037, 0.315], [0.0, 0.33],
+  ];
+  const geo = latheFromProfile(sitProfile);
+  const geoStand = latheFromProfile(standProfile);
+  geo.morphAttributes.position = [geoStand.attributes.position];
+  geo.morphAttributes.normal = [geoStand.attributes.normal];
+  const torso = mesh(geo, fur, 'torso');
   torso.scale.set(1.0, 1.0, 1.05);
   torso.position.set(0, 0.008, -0.03);
   torso.rotation.x = 0.1; // lean the chest slightly forward
-  group.add(torso);
+  parts.torso = torso;
 
   // Slender neck connecting chest and head
-  const neck = mesh(new THREE.CapsuleGeometry(0.034, 0.05, 8, 20), fur, 'neck');
+  const neck = mesh(new THREE.CapsuleGeometry(0.034, 0.05, 6, 16), fur, 'neckMesh');
   neck.position.set(0, 0.29, 0.008);
   neck.rotation.x = 0.25;
-  group.add(neck);
-
-  // Haunches (folded hind legs), only slightly visible
-  for (const s of [-1, 1]) {
-    const h = mesh(new THREE.SphereGeometry(0.046, 28, 20), fur, 'haunch');
-    h.scale.set(0.55, 0.88, 1.12);
-    h.position.set(s * 0.05, 0.046, -0.03);
-    group.add(h);
-    // hind foot peeking out beside the front legs
-    const f = mesh(new THREE.SphereGeometry(0.017, 20, 14), white, 'hindPaw');
-    f.scale.set(0.9, 0.6, 1.6);
-    f.position.set(s * 0.054, 0.01, 0.022);
-    group.add(f);
-  }
+  parts.neck = neck;
 
   // White chest / bib (narrow)
-  const bib = mesh(new THREE.SphereGeometry(0.04, 28, 20), white, 'chest');
+  const bib = mesh(new THREE.SphereGeometry(0.04, 24, 16), white, 'chest');
   bib.scale.set(0.9, 1.9, 0.6);
   bib.position.set(0, 0.215, 0.034);
   bib.rotation.x = 0.15;
-  group.add(bib);
+  parts.bib = bib;
 
-  const belly = mesh(new THREE.SphereGeometry(0.034, 24, 16), white, 'belly');
+  const belly = mesh(new THREE.SphereGeometry(0.034, 20, 14), white, 'belly');
   belly.scale.set(1.0, 1.2, 0.6);
   belly.position.set(0, 0.075, 0.032);
-  group.add(belly);
+  parts.belly = belly;
+  return parts;
+}
 
-  // Front legs: thin, straight, upright, side by side
-  for (const s of [-1, 1]) {
-    const leg = mesh(new THREE.CapsuleGeometry(0.0145, 0.17, 8, 16), fur, 'frontLeg');
-    leg.position.set(s * 0.02, 0.1, 0.041);
-    leg.rotation.x = -0.1; // top tucked into the chest, paw forward
-    group.add(leg);
-    // white "sock" on the lower front leg
-    const sock = mesh(new THREE.CapsuleGeometry(0.0148, 0.035, 8, 16), white, 'frontSock');
-    sock.position.set(s * 0.02, 0.034, 0.048);
-    sock.rotation.x = -0.1;
-    group.add(sock);
+// Front leg: pivot at the shoulder. Chain: leg -> elbow -> paw (wrist).
+// Rotation 0 everywhere = leg hanging straight down in the parent frame.
+function buildFrontLeg(name) {
+  const fur = mat(COLORS.fur);
+  const white = mat(COLORS.white);
+  const leg = new THREE.Group();
+  leg.name = name;
+  const upper = mesh(new THREE.CapsuleGeometry(0.0145, 0.075, 6, 12), fur, 'upperLeg');
+  upper.position.y = -0.045;
+  leg.add(upper);
+  const elbow = new THREE.Group();
+  elbow.name = name + 'Elbow';
+  elbow.position.y = -0.09;
+  leg.add(elbow);
+  const fore = mesh(new THREE.CapsuleGeometry(0.0145, 0.075, 6, 12), fur, 'foreLeg');
+  fore.position.y = -0.045;
+  elbow.add(fore);
+  // white "sock" on the lower front leg
+  const sock = mesh(new THREE.CapsuleGeometry(0.0148, 0.032, 6, 12), white, 'frontSock');
+  sock.position.y = -0.078;
+  elbow.add(sock);
+  const wrist = new THREE.Group();
+  wrist.name = name + 'Paw';
+  wrist.position.y = -0.104;
+  elbow.add(wrist);
+  // Front paw: small neat oval
+  const paw = mesh(new THREE.SphereGeometry(0.0175, 18, 12), white, 'frontPaw');
+  paw.scale.set(1.0, 0.62, 1.4);
+  paw.position.set(0, 0, 0.012);
+  wrist.add(paw);
+  return leg;
+}
 
-    // Front paws: small neat ovals
-    const paw = mesh(new THREE.SphereGeometry(0.0175, 24, 16), white, 'frontPaw');
-    paw.scale.set(1.0, 0.62, 1.4);
-    paw.position.set(s * 0.02, 0.011, 0.056);
-    group.add(paw);
-  }
+// Hind leg: pivot at the hip. Chain: leg (thigh, with the haunch) -> knee
+// (tibia) -> hock (metatarsus) -> paw.
+function buildHindLeg(name, s) {
+  const fur = mat(COLORS.fur);
+  const white = mat(COLORS.white);
+  const leg = new THREE.Group();
+  leg.name = name;
+  // Haunch: long oval along the thigh (visible as the side bulge when sitting)
+  const haunch = mesh(new THREE.SphereGeometry(0.046, 22, 16), fur, 'haunch');
+  haunch.scale.set(0.55, 1.12, 0.88);
+  haunch.position.set(-s * 0.002, -0.004, 0);
+  leg.add(haunch);
+  const thigh = mesh(new THREE.CapsuleGeometry(0.017, 0.05, 6, 12), fur, 'thigh');
+  thigh.position.y = -0.04;
+  leg.add(thigh);
+  const knee = new THREE.Group();
+  knee.name = name + 'Knee';
+  knee.position.y = -0.075;
+  leg.add(knee);
+  const tibia = mesh(new THREE.CapsuleGeometry(0.0125, 0.06, 6, 10), fur, 'tibia');
+  tibia.position.y = -0.04;
+  knee.add(tibia);
+  const hock = new THREE.Group();
+  hock.name = name + 'Hock';
+  hock.position.y = -0.08;
+  knee.add(hock);
+  const meta = mesh(new THREE.CapsuleGeometry(0.011, 0.045, 6, 10), fur, 'metatarsus');
+  meta.position.y = -0.03;
+  hock.add(meta);
+  const toe = new THREE.Group();
+  toe.name = name + 'Paw';
+  toe.position.y = -0.06;
+  hock.add(toe);
+  const paw = mesh(new THREE.SphereGeometry(0.017, 18, 12), white, 'hindPaw');
+  paw.scale.set(0.9, 0.6, 1.6);
+  paw.position.set(0, 0, 0.012);
+  toe.add(paw);
+  return leg;
 }
 
 function buildHead() {
@@ -177,14 +239,14 @@ function buildHead() {
   const white = mat(COLORS.white);
   const center = new THREE.Vector3(0, 0.025, 0.0); // head sphere center in head space
 
-  const skull = mesh(new THREE.SphereGeometry(HEAD_R, 40, 32), fur, 'skull');
+  const skull = mesh(new THREE.SphereGeometry(HEAD_R, 32, 24), fur, 'skull');
   skull.scale.copy(HEAD_SCALE);
   skull.position.copy(center);
   head.add(skull);
 
   // Cheek fluff
   for (const s of [-1, 1]) {
-    const cheek = mesh(new THREE.SphereGeometry(0.034, 24, 18), fur, 'cheek');
+    const cheek = mesh(new THREE.SphereGeometry(0.034, 18, 12), fur, 'cheek');
     cheek.scale.set(1.0, 0.85, 0.95);
     cheek.position.set(center.x + s * 0.044, center.y - 0.03, center.z + 0.034);
     head.add(cheek);
@@ -202,7 +264,7 @@ function buildHead() {
   chin.position.set(center.x, center.y - 0.052, center.z + 0.064);
   head.add(chin);
   // white lower face blending into muzzle
-  const face = mesh(new THREE.SphereGeometry(0.045, 24, 18), white, 'lowerFace');
+  const face = mesh(new THREE.SphereGeometry(0.045, 18, 12), white, 'lowerFace');
   face.scale.set(0.95, 0.78, 0.8);
   face.position.set(center.x, center.y - 0.03, center.z + 0.045);
   head.add(face);
@@ -232,6 +294,7 @@ function buildHead() {
     color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.9, roughness: 0.2, metalness: 0,
   });
   const lidMat = mat(COLORS.stripe);
+  const lidFurMat = mat(COLORS.fur);
   for (const s of [-1, 1]) {
     const { p, n } = headSurface(s * 0.43, 0.1, -0.006);
     const eye = new THREE.Group();
@@ -241,10 +304,10 @@ function buildHead() {
     head.add(eye);
 
     // thin dark rim around the eye
-    const rim = mesh(new THREE.SphereGeometry(0.0235, 28, 20), lidMat, 'eyeRim');
+    const rim = mesh(new THREE.SphereGeometry(0.0235, 20, 14), lidMat, 'eyeRim');
     rim.scale.set(1.0, 1.08, 0.42);
     eye.add(rim);
-    const iris = mesh(new THREE.SphereGeometry(0.0215, 28, 20), irisMat, 'iris');
+    const iris = mesh(new THREE.SphereGeometry(0.0215, 20, 14), irisMat, 'iris');
     iris.scale.set(1.0, 1.08, 0.5);
     iris.position.z = 0.0015;
     eye.add(iris);
@@ -259,6 +322,20 @@ function buildHead() {
     const glint2 = mesh(new THREE.SphereGeometry(0.0016, 10, 8), glintMat, 'eyeHighlight2');
     glint2.position.set(-s * 0.004, -0.003, 0.0118);
     eye.add(glint2);
+
+    // Eyelid: a fur-colored spherical cap that rotates down over the eye.
+    // lid.rotation.x = -1.5 -> open (cap hidden inside the head), +1.45 -> closed.
+    const lidSpace = new THREE.Group();
+    lidSpace.scale.set(1.0, 1.1, 0.62);
+    eye.add(lidSpace);
+    const lid = new THREE.Group();
+    lid.name = s < 0 ? 'lidRight' : 'lidLeft';
+    lid.rotation.x = -1.5;
+    lidSpace.add(lid);
+    lid.add(mesh(new THREE.SphereGeometry(0.026, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), lidFurMat, 'eyelid'));
+    const lash = mesh(new THREE.TorusGeometry(0.0258, 0.0013, 4, 28), lidMat, 'lidLine');
+    lash.rotation.x = Math.PI / 2;
+    lid.add(lash);
   }
 
   // Ears: large and pointed; outside darker toward the tips, pink inside
@@ -271,6 +348,7 @@ function buildHead() {
     ear.name = s < 0 ? 'earRight' : 'earLeft';
     ear.position.set(center.x + s * 0.05, center.y + 0.062, center.z - 0.008);
     ear.rotation.set(-0.12, s * -0.3, s * -0.32);
+    ear.userData.baseRotation = ear.rotation.clone();
     head.add(ear);
 
     const outer = mesh(earOuterGeo, earOuterMat, 'earOuter');
@@ -361,73 +439,158 @@ function taperTube(geometry, curve, tubularSegments, radialSegments, taper) {
   geometry.computeVertexNormals();
 }
 
+export const MILI_TAIL_BONES = 10;
+const TAIL_SEG = 0.036;
+
+// Skinned tail: a straight tapered tube along -Z with a chain of bones
+// (named tailBone0..N). The rest curl is produced by bone rotations.
 function buildTail() {
   const tail = new THREE.Group();
   tail.name = 'tail';
   // pivot at the tail root (back of the body, low)
   tail.position.set(0, 0.03, -0.095);
 
+  const N = MILI_TAIL_BONES;
+  const L = N * TAIL_SEG;
   const R = 0.0115;
-  // Tail curve in tail-local space: comes out of the back, drops to the floor,
-  // and curls around the right side (+X) toward the front paws.
-  const pts = [
-    new THREE.Vector3(0.0, 0.02, 0.03),
-    new THREE.Vector3(0.012, 0.0, -0.03),
-    new THREE.Vector3(0.06, -0.0185, -0.06),
-    new THREE.Vector3(0.115, -0.0185, -0.03),
-    new THREE.Vector3(0.14, -0.0185, 0.05),
-    new THREE.Vector3(0.132, -0.0185, 0.135),
-    new THREE.Vector3(0.1, -0.0185, 0.195),
-    new THREE.Vector3(0.055, -0.019, 0.215),
-    new THREE.Vector3(0.028, -0.02, 0.2),
-  ];
-  const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5);
-  const TS = 120;
-  const RS = 16;
-  const geo = new THREE.TubeGeometry(curve, TS, R, RS, false);
-  const taper = (t) => 1.0 - 0.35 * t;
-  taperTube(geo, curve, TS, RS, taper);
+  const geo = new THREE.CylinderGeometry(R * 0.65, R, L, 10, N * 4, true);
+  geo.translate(0, L / 2, 0);
+  geo.rotateX(-Math.PI / 2); // +Y -> -Z : tube runs from z=0 to z=-L
 
-  // Vertex colors: base tail color, brown rings, almost black tip
+  const pos = geo.attributes.position;
+  const skinIndex = [];
+  const skinWeight = [];
+  const colors = [];
   const base = new THREE.Color(COLORS.tail);
   const ring = new THREE.Color(COLORS.tailRing);
   const tip = new THREE.Color(COLORS.tailTip);
   const body = new THREE.Color(COLORS.fur);
   const c = new THREE.Color();
-  const colors = [];
-  const ringCenters = [0.28, 0.38, 0.48, 0.58, 0.67, 0.76];
-  for (let i = 0; i <= TS; i++) {
-    const t = i / TS;
-    // blend from body color at root to tail color
+  const ringCenters = [0.3, 0.4, 0.5, 0.6, 0.69, 0.78];
+  for (let i = 0; i < pos.count; i++) {
+    const d = -pos.getZ(i); // distance along the tail
+    const f = Math.min(N - 1e-4, Math.max(0, d / TAIL_SEG));
+    const k = Math.floor(f);
+    const w = f - k;
+    skinIndex.push(k, Math.min(N, k + 1), 0, 0);
+    skinWeight.push(1 - w, w, 0, 0);
+    const t = d / L;
     c.copy(body).lerp(base, THREE.MathUtils.smoothstep(t, 0.0, 0.2));
     for (const rc of ringCenters) {
-      const d = Math.abs(t - rc);
-      const w = 1 - THREE.MathUtils.smoothstep(d, 0.016, 0.026);
-      if (w > 0) c.lerp(ring, w);
+      const ww = 1 - THREE.MathUtils.smoothstep(Math.abs(t - rc), 0.017, 0.028);
+      if (ww > 0) c.lerp(ring, ww);
     }
-    c.lerp(tip, THREE.MathUtils.smoothstep(t, 0.84, 0.9));
-    for (let j = 0; j <= RS; j++) colors.push(c.r, c.g, c.b);
+    c.lerp(tip, THREE.MathUtils.smoothstep(t, 0.86, 0.92));
+    colors.push(c.r, c.g, c.b);
   }
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndex, 4));
+  geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeight, 4));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+  const bones = [];
+  for (let i = 0; i <= N; i++) {
+    const b = new THREE.Bone();
+    b.name = 'tailBone' + i;
+    b.position.set(0, 0, i === 0 ? 0 : -TAIL_SEG);
+    if (i > 0) bones[i - 1].add(b);
+    bones.push(b);
+  }
   const tailMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0 });
-  tail.add(mesh(geo, tailMat, 'tailTube'));
+  const skinned = new THREE.SkinnedMesh(geo, tailMat);
+  skinned.name = 'tailTube';
+  skinned.castShadow = true;
+  skinned.receiveShadow = true;
+  skinned.frustumCulled = false;
+  skinned.add(bones[0]);
+  skinned.updateMatrixWorld(true); // bones must be at rest when binding
+  skinned.bind(new THREE.Skeleton(bones));
+  tail.add(skinned);
 
-  // Rounded tip cap
-  const end = curve.getPointAt(1);
-  const cap = mesh(new THREE.SphereGeometry(R * taper(1), 16, 12), mat(COLORS.tailTip), 'tailTip');
-  cap.position.copy(end);
-  tail.add(cap);
+  // Rounded caps at both ends
+  const cap = mesh(new THREE.SphereGeometry(R * 0.65, 12, 8), mat(COLORS.tailTip), 'tailTip');
+  bones[N].add(cap);
+  const rootCap = mesh(new THREE.SphereGeometry(R, 12, 8), mat(COLORS.fur), 'tailRoot');
+  bones[0].add(rootCap);
 
+  // Default curl (sitting): down to the floor and around the right side
+  applyTailCurl(bones, -0.5, -1.35, (i) => (i === 1 ? 0.48 : 0.0), (i) => (i === 1 ? 0 : -0.34));
   return tail;
 }
 
+function applyTailCurl(bones, up, side, fx, fy) {
+  bones[0].rotation.set(up, side, 0, 'YXZ');
+  for (let i = 1; i < bones.length; i++) bones[i].rotation.set(fx(i), fy(i), 0, 'YXZ');
+}
+
+/**
+ * Rig overview (all names usable with getObjectByName):
+ *   mili (root, moved by the game)
+ *   └ body            pivot near the hips; rotation.x = body pitch (0.1 sitting, ~1.37 standing)
+ *     ├ bodyFur       torso / chest / belly (scale for puffed fur)
+ *     ├ neck          └ head (pivot at the neck) └ headModel (eyes, ears, lids...)
+ *     ├ legFrontLeft / legFrontRight   (shoulder) → …Elbow → …Paw
+ *     ├ legBackLeft / legBackRight     (hip) → …Knee → …Hock → …Paw
+ *     └ tail          skinned tube, bones tailBone0..10
+ * "Left" = the cat's own left = +X.
+ */
 export function createMili() {
   const mili = new THREE.Group();
   mili.name = 'mili';
 
-  buildBody(mili);
-  mili.add(buildHead());
-  mili.add(buildTail());
+  const body = new THREE.Group();
+  body.name = 'body';
+  body.position.set(MILI_SIT_BODY.x, MILI_SIT_BODY.y, MILI_SIT_BODY.z);
+  body.rotation.x = MILI_SIT_BODY.pitch;
+  mili.add(body);
+  const bodyFur = new THREE.Group();
+  bodyFur.name = 'bodyFur';
+  body.add(bodyFur);
+  const neck = new THREE.Group();
+  neck.name = 'neck';
+  neck.position.set(0, 0.2, 0);
+  body.add(neck);
+  mili.updateMatrixWorld(true);
+
+  // Torso parts were designed in root space for the sitting pose: attach keeps
+  // their world transform while re-parenting them into the rig.
+  const parts = buildTorsoParts();
+  for (const k of ['torso', 'bib', 'belly']) {
+    mili.add(parts[k]);
+    mili.updateMatrixWorld(true);
+    bodyFur.attach(parts[k]);
+  }
+  mili.add(parts.neck);
+  mili.updateMatrixWorld(true);
+  neck.attach(parts.neck);
+
+  const head = buildHead();
+  mili.add(head);
+  mili.updateMatrixWorld(true);
+  neck.attach(head);
+
+  const tail = buildTail();
+  mili.add(tail);
+  mili.updateMatrixWorld(true);
+  body.attach(tail);
+
+  // Legs: pivots placed at world-space joint positions of the sitting pose
+  for (const s of [1, -1]) {
+    const side = s > 0 ? 'Left' : 'Right';
+    const P = MILI_SIT_BODY.pitch;
+    const fl = buildFrontLeg('legFront' + side);
+    fl.position.copy(body.worldToLocal(new THREE.Vector3(s * 0.02, 0.205, 0.03)));
+    // default sitting pose (same values as 'sitzen' in mili-anim.js)
+    fl.rotation.x = -0.133 - P;
+    fl.getObjectByName('legFront' + side + 'Paw').rotation.x = 0.133;
+    body.add(fl);
+    const hl = buildHindLeg('legBack' + side, s);
+    hl.position.copy(body.worldToLocal(new THREE.Vector3(s * 0.05, 0.05, -0.03)));
+    hl.rotation.x = -1.5 - P;
+    hl.getObjectByName('legBack' + side + 'Knee').rotation.x = 2.74;
+    hl.getObjectByName('legBack' + side + 'Hock').rotation.x = -2.69;
+    hl.getObjectByName('legBack' + side + 'Paw').rotation.x = 1.45;
+    body.add(hl);
+  }
 
   mili.traverse((o) => {
     if (o.isMesh) o.castShadow = true;

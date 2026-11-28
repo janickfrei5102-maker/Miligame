@@ -12,8 +12,14 @@
 //   mom.getObjectByName('armLeft').rotation.x = -0.8;
 //
 // Named child groups (pivots at the joints) in both characters:
-//   head (neck), armLeft / armRight (shoulders), legLeft / legRight (hips).
+//   head (neck), armLeft / armRight (shoulders) > forearmLeft / forearmRight (elbows)
+//   > handLeft / handRight (markers at the palms), legLeft / legRight (hips)
+//   > shinLeft / shinRight (knees) > footLeft / footRight (ankles).
+//   Face parts: browLeft/Right, lidLeft/Right, mouthSmile, mouthOpen (see buildFace).
 //   "Left" means the character's own left, which is +X when facing +Z.
+//   Rotation.x < 0 swings a limb forward; a knee bends with shin.rotation.x > 0,
+//   an elbow with forearm.rotation.x < 0. Animation lives in npc-anim.js.
+//   root.userData.npcDims holds the leg lengths etc. used by npc-anim.js.
 
 import * as THREE from 'three';
 
@@ -89,6 +95,12 @@ function smoothLathe(profile, segments = 48, opts = {}) {
 // ---------------------------------------------------------------------------
 // Face
 // ---------------------------------------------------------------------------
+// Animatable face parts (looked up by name in npc-anim.js):
+//   eyeLeft/Right (oriented on the head surface) > eyeBall*, eyeGlint*, lid* (group,
+//   slides down; lidSkin* is a lower half dome scaled in y by the closure), lash*
+//   browLeft/Right: pivot group on the surface; rotation.z tilts, position.y raises.
+//   mouth (anchor on the surface) > mouthSmile (arc; scale.y > 0 smile, < 0 frown),
+//   mouthOpen (dark hole + tongue; scale.y = how open), tearLeft/Right (in eye groups).
 function buildFace(head, c, r, o) {
   const eyeMat = mat(C.eye, { roughness: 0.18 });
   const glint = new THREE.MeshStandardMaterial({
@@ -97,42 +109,74 @@ function buildFace(head, c, r, o) {
   const browMat = mat(C.brow);
   const blushMat = mat(C.blush, { transparent: true, opacity: 0.45, depthWrite: false });
   const skin = mat(C.skin);
+  const lidGeo = new THREE.SphereGeometry(1, 16, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); // lower half dome
+  const tearMat = new THREE.MeshStandardMaterial({
+    color: 0x9fd6ff, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.85,
+    emissive: 0x3a7fb5, emissiveIntensity: 0.25,
+  });
 
   for (const s of [-1, 1]) {
+    const side = s > 0 ? 'Left' : 'Right';
     // Eye: glossy dark oval
     const { p, n } = surface(c, r, s * o.eyeYaw, o.eyePitch, -0.002);
-    const eye = group(s > 0 ? 'eyeLeft' : 'eyeRight');
+    const eye = group('eye' + side);
     eye.position.copy(p);
     orient(eye, n, s * o.eyeTilt);
     head.add(eye);
-    const ball = mesh(new THREE.SphereGeometry(o.eyeSize, 24, 16), eyeMat, 'eye');
+    const ball = mesh(new THREE.SphereGeometry(o.eyeSize, 20, 14), eyeMat, 'eyeBall' + side);
     ball.scale.set(o.eyeScale[0], o.eyeScale[1], 0.42);
     eye.add(ball);
-    const g1 = mesh(new THREE.SphereGeometry(o.eyeSize * 0.3, 12, 8), glint, 'eyeHighlight');
+    const g1 = mesh(new THREE.SphereGeometry(o.eyeSize * 0.3, 10, 8), glint, 'eyeGlint' + side);
     g1.position.set(s * o.eyeSize * 0.35, o.eyeSize * 0.4, o.eyeSize * 0.38);
     eye.add(g1);
-    const g2 = mesh(new THREE.SphereGeometry(o.eyeSize * 0.14, 10, 8), glint, 'eyeHighlight2');
+    const g2 = mesh(new THREE.SphereGeometry(o.eyeSize * 0.14, 8, 6), glint, 'eyeGlint2' + side);
     g2.position.set(-s * o.eyeSize * 0.3, -o.eyeSize * 0.35, o.eyeSize * 0.38);
     eye.add(g2);
-    if (o.lashLine) {
-      // upper lash line for almond eyes
-      const lash = mesh(new THREE.CapsuleGeometry(o.eyeSize * 0.16, o.eyeSize * o.eyeScale[0] * 1.7, 4, 8), eyeMat, 'lash');
-      lash.rotation.z = Math.PI / 2 - s * 0.12;
-      lash.position.set(s * o.eyeSize * 0.15, o.eyeSize * o.eyeScale[1] * 0.78, o.eyeSize * 0.05);
-      eye.add(lash);
-    }
 
-    // Eyebrow
+    // Eyelid: group at the top of the eye; the skin dome hangs down from it.
+    const topY = o.eyeSize * o.eyeScale[1] * 1.04;
+    const lid = group('lid' + side, 0, topY, 0);
+    lid.userData.topY = topY;
+    lid.userData.height = topY * 2.05;
+    eye.add(lid);
+    const lidSkin = mesh(lidGeo, skin, 'lidSkin' + side);
+    lidSkin.scale.set(o.eyeSize * o.eyeScale[0] * 1.22, 0.0001, o.eyeSize * 0.74);
+    lidSkin.visible = false;
+    lid.add(lidSkin);
+    // Lash line: rides on the lower edge of the lid (the mother always shows it)
+    const lash = mesh(new THREE.CapsuleGeometry(o.eyeSize * 0.16, o.eyeSize * o.eyeScale[0] * 1.7, 3, 6), eyeMat, 'lash' + side);
+    lash.rotation.z = Math.PI / 2 - s * 0.12;
+    lash.userData.restY = o.eyeSize * o.eyeScale[1] * 0.78 - topY;
+    lash.userData.always = !!o.lashLine;
+    lash.position.set(s * o.eyeSize * 0.15, lash.userData.restY, o.eyeSize * 0.05);
+    lash.visible = !!o.lashLine;
+    lid.add(lash);
+
+    // Tear drop (hidden unless crying)
+    const tear = mesh(new THREE.SphereGeometry(o.eyeSize * 0.32, 10, 8), tearMat, 'tear' + side);
+    tear.scale.set(0.8, 1.25, 0.8);
+    tear.position.set(s * o.eyeSize * 0.3, -o.eyeSize * o.eyeScale[1], o.eyeSize * 0.45);
+    tear.userData.restY = tear.position.y;
+    tear.visible = false;
+    tear.castShadow = false;
+    eye.add(tear);
+
+    // Eyebrow: thin dark capsule on a pivot that can tilt and lift
     const b = surface(c, r, s * o.eyeYaw * 1.02, o.eyePitch + o.browOffset, 0.001);
-    const brow = mesh(new THREE.CapsuleGeometry(o.browWidth * 0.12, o.browWidth, 4, 8), browMat, 'brow');
-    brow.position.copy(b.p);
-    orient(brow, b.n, Math.PI / 2 - s * 0.1);
+    const browAnchor = group('browAnchor' + side);
+    browAnchor.position.copy(b.p);
+    orient(browAnchor, b.n);
+    head.add(browAnchor);
+    const browPivot = group('brow' + side);
+    browAnchor.add(browPivot);
+    const brow = mesh(new THREE.CapsuleGeometry(o.browWidth * 0.12, o.browWidth, 3, 8), browMat, 'browMesh' + side);
+    brow.rotation.z = Math.PI / 2 - s * 0.1;
     brow.scale.set(1, 1, 0.5);
-    head.add(brow);
+    browPivot.add(brow);
 
     // Blush
     const k = surface(c, r, s * o.eyeYaw * 1.35, o.eyePitch - 0.32, 0.0);
-    const blush = mesh(new THREE.SphereGeometry(o.eyeSize * 1.2, 16, 12), blushMat, 'blush');
+    const blush = mesh(new THREE.SphereGeometry(o.eyeSize * 1.2, 14, 10), blushMat, 'blush');
     blush.scale.set(1.3, 0.75, 0.25);
     blush.position.copy(k.p);
     orient(blush, k.n);
@@ -141,89 +185,117 @@ function buildFace(head, c, r, o) {
 
   // Nose: small soft bump
   const nz = surface(c, r, 0, o.nosePitch, -0.004);
-  const nose = mesh(new THREE.SphereGeometry(o.noseSize, 16, 12), skin, 'nose');
+  const nose = mesh(new THREE.SphereGeometry(o.noseSize, 14, 10), skin, 'nose');
   nose.scale.set(1.15, 0.85, 0.9);
   nose.position.copy(nz.p);
   head.add(nose);
 
-  // Mouth
+  // Mouth: anchor on the surface with a smile/frown arc and an open mouth.
   const m = surface(c, r, 0, o.mouthPitch, o.mouthLift ?? 0);
-  if (o.openMouth) {
-    const mouth = group('mouth');
-    mouth.position.copy(m.p);
-    orient(mouth, m.n);
-    head.add(mouth);
-    const hole = mesh(new THREE.SphereGeometry(o.mouthSize, 20, 14), mat(C.mouthDark, { roughness: 0.6 }), 'mouthOpen');
-    hole.scale.set(1.25, 0.95, 0.35);
-    mouth.add(hole);
-    const tongue = mesh(new THREE.SphereGeometry(o.mouthSize * 0.7, 16, 10), mat(C.tongue, { roughness: 0.6 }), 'tongue');
-    tongue.scale.set(1.25, 0.6, 0.35);
-    tongue.position.set(0, -o.mouthSize * 0.4, o.mouthSize * 0.08);
-    mouth.add(tongue);
-  } else {
-    const smile = mesh(
-      new THREE.TorusGeometry(o.mouthSize, o.mouthSize * 0.13, 8, 20, Math.PI * 0.8),
-      mat(C.lips, { roughness: 0.6 }),
-      'mouth',
-    );
-    smile.position.copy(m.p);
-    orient(smile, m.n, Math.PI + Math.PI * 0.1); // arc opening upward -> smile
-    head.add(smile);
-  }
+  const mouth = group('mouth');
+  mouth.position.copy(m.p);
+  orient(mouth, m.n);
+  mouth.userData.size = o.mouthSize;
+  head.add(mouth);
+
+  const smile = group('mouthSmile');
+  mouth.add(smile);
+  const arc = mesh(
+    new THREE.TorusGeometry(o.mouthSize, o.mouthSize * 0.13, 6, 16, Math.PI * 0.8),
+    mat(C.lips, { roughness: 0.6 }),
+    'mouthArc',
+  );
+  arc.rotation.z = Math.PI + Math.PI * 0.1; // arc opening upward -> smile
+  arc.position.y = o.mouthSize * 0.65; // center the arc on the anchor so flipping keeps it in place
+  smile.add(arc);
+  smile.visible = !o.openMouth;
+
+  const open = group('mouthOpen');
+  mouth.add(open);
+  const hole = mesh(new THREE.SphereGeometry(o.mouthSize, 18, 12), mat(C.mouthDark, { roughness: 0.6 }), 'mouthHole');
+  hole.scale.set(1.25, 0.95, 0.35);
+  open.add(hole);
+  const tongue = mesh(new THREE.SphereGeometry(o.mouthSize * 0.7, 14, 8), mat(C.tongue, { roughness: 0.6 }), 'tongue');
+  tongue.scale.set(1.25, 0.6, 0.35);
+  tongue.position.set(0, -o.mouthSize * 0.4, o.mouthSize * 0.08);
+  open.add(tongue);
+  open.visible = !!o.openMouth;
 }
 
 // ---------------------------------------------------------------------------
 // Limbs
 // ---------------------------------------------------------------------------
-// Arm hanging down from a shoulder pivot. Segments: [radius, length, material].
+// Arm hanging down from a shoulder pivot ('armLeft'), with an elbow pivot
+// ('forearmLeft') that holds forearm, cuff and hand. 'handLeft' marks the palm.
 function buildArm(name, side, pos, o) {
+  const sideName = side > 0 ? 'Left' : 'Right';
   const arm = group(name, pos.x, pos.y, pos.z);
   arm.rotation.z = side * o.spread;
   arm.rotation.x = o.swing ?? 0;
-  const upper = mesh(new THREE.CapsuleGeometry(o.upperR, o.upperLen, 8, 16), o.sleeve, 'upperArm');
+  const upper = mesh(new THREE.CapsuleGeometry(o.upperR, o.upperLen, 6, 14), o.sleeve, 'upperArm');
   upper.position.y = -o.upperLen / 2;
   arm.add(upper);
   const elbowY = -o.upperLen - o.upperR * 0.3;
-  const fore = mesh(new THREE.CapsuleGeometry(o.foreR, o.foreLen, 8, 16), o.sleeve, 'forearm');
-  fore.position.set(0, elbowY - o.foreLen / 2, 0.012);
+  const forearm = group('forearm' + sideName, 0, elbowY, 0);
+  arm.add(forearm);
+  const fore = mesh(new THREE.CapsuleGeometry(o.foreR, o.foreLen, 6, 14), o.sleeve, 'forearm');
+  fore.position.set(0, -o.foreLen / 2, 0.012);
   fore.rotation.x = -0.12;
   fore.rotation.z = -side * 0.05;
-  arm.add(fore);
-  const wristY = elbowY - o.foreLen - o.foreR * 0.4;
+  forearm.add(fore);
+  // Elbow cap so the bend stays round
+  const elbow = mesh(new THREE.SphereGeometry(Math.max(o.upperR, o.foreR) * 0.98, 12, 8), o.sleeve, 'elbow');
+  forearm.add(elbow);
+  const wristY = -o.foreLen - o.foreR * 0.4;
   if (o.cuff) {
-    const cuff = mesh(new THREE.CylinderGeometry(o.foreR * 1.12, o.foreR * 1.12, o.foreR * 0.9, 16), o.cuff, 'cuff');
+    const cuff = mesh(new THREE.CylinderGeometry(o.foreR * 1.12, o.foreR * 1.12, o.foreR * 0.9, 14), o.cuff, 'cuff');
     cuff.position.set(-side * 0.004, wristY + o.foreR * 0.6, 0.03);
     cuff.rotation.x = -0.12;
-    arm.add(cuff);
+    forearm.add(cuff);
   }
-  const hand = mesh(new THREE.SphereGeometry(o.handR, 16, 12), o.skin, 'hand');
+  const hand = mesh(new THREE.SphereGeometry(o.handR, 14, 10), o.skin, 'hand');
   hand.scale.set(0.8, 1.15, 0.65);
   hand.position.set(-side * 0.004, wristY - o.handR * 0.6, 0.03);
-  arm.add(hand);
-  const thumb = mesh(new THREE.SphereGeometry(o.handR * 0.38, 10, 8), o.skin, 'thumb');
+  forearm.add(hand);
+  const thumb = mesh(new THREE.SphereGeometry(o.handR * 0.38, 8, 6), o.skin, 'thumb');
   thumb.position.set(-side * o.handR * 0.2, wristY - o.handR * 0.25, 0.03 + o.handR * 0.5);
-  arm.add(thumb);
+  forearm.add(thumb);
+  const marker = new THREE.Object3D();
+  marker.name = 'hand' + sideName;
+  marker.position.copy(hand.position);
+  forearm.add(marker);
   return arm;
 }
 
+// Leg from a hip pivot ('legLeft') with a knee pivot ('shinLeft') and an ankle
+// pivot ('footLeft') holding the shoe. Rest pose: straight down, sole on the floor.
 function buildLeg(name, side, pos, o) {
+  const sideName = side > 0 ? 'Left' : 'Right';
   const leg = group(name, pos.x, pos.y, pos.z);
-  const thigh = mesh(new THREE.CapsuleGeometry(o.thighR, o.thighLen, 8, 16), o.legMat, 'thigh');
+  const thigh = mesh(new THREE.CapsuleGeometry(o.thighR, o.thighLen, 6, 14), o.legMat, 'thigh');
   thigh.position.y = -o.thighLen / 2 - o.thighR * 0.3;
   leg.add(thigh);
-  const shin = mesh(new THREE.CapsuleGeometry(o.shinR, o.shinLen, 8, 16), o.shinMat ?? o.legMat, 'shin');
-  shin.position.y = -o.thighLen - o.thighR * 0.3 - o.shinLen / 2;
-  leg.add(shin);
-  // Shoe: rounded oval resting on the floor (floor is at -pos.y in leg space)
-  const shoe = mesh(new THREE.SphereGeometry(o.shoeR, 20, 14), o.shoeMat, 'shoe');
+  const kneeY = -o.thighLen - o.thighR * 0.3;
+  const shinG = group('shin' + sideName, 0, kneeY, 0);
+  leg.add(shinG);
+  const shin = mesh(new THREE.CapsuleGeometry(o.shinR, o.shinLen, 6, 14), o.shinMat ?? o.legMat, 'shin');
+  shin.position.y = -o.shinLen / 2;
+  shinG.add(shin);
+  // Ankle pivot; floor is at -pos.y in leg space
+  const floorY = -pos.y - kneeY;
+  const ankleY = floorY + o.shoeR * 1.05;
+  const foot = group('foot' + sideName, 0, ankleY, 0);
+  shinG.add(foot);
+  // Shoe: rounded oval resting on the floor
+  const shoe = mesh(new THREE.SphereGeometry(o.shoeR, 16, 12), o.shoeMat, 'shoe');
   shoe.scale.set(0.85, 0.6, 1.55);
-  shoe.position.set(side * 0.004, -pos.y + o.shoeR * 0.6, o.shoeR * 0.45);
-  leg.add(shoe);
+  shoe.position.set(side * 0.004, o.shoeR * 0.6 - o.shoeR * 1.05, o.shoeR * 0.45);
+  foot.add(shoe);
   if (o.sole) {
-    const sole = mesh(new THREE.CylinderGeometry(o.shoeR * 0.86, o.shoeR * 0.86, o.shoeR * 0.22, 20), o.sole, 'sole');
+    const sole = mesh(new THREE.CylinderGeometry(o.shoeR * 0.86, o.shoeR * 0.86, o.shoeR * 0.22, 16), o.sole, 'sole');
     sole.scale.set(0.85, 1, 1.55);
-    sole.position.set(side * 0.004, -pos.y + o.shoeR * 0.11, o.shoeR * 0.45);
-    leg.add(sole);
+    sole.position.set(side * 0.004, o.shoeR * 0.11 - o.shoeR * 1.05, o.shoeR * 0.45);
+    foot.add(sole);
   }
   return leg;
 }
@@ -344,6 +416,11 @@ export function createMutter() {
   // animatable 'head' group keeps scale 1.
   wrapScaled(head, 1.1);
 
+  root.userData.npcDims = {
+    art: 'mutter', hipY: 0.79, thigh: 0.3 + 0.06 * 0.3, shin: 0.79 - 0.318,
+    sitzOffset: 0.072, liegeOffset: 0.115, hoehe: 1.56, shoulderY: 1.175, hipX: 0.068,
+    shinR: 0.047, armSpread: 0.1, armSwing: 0.02, arm: 0.26, unterarm: 0.25,
+  };
   return finalize(root);
 }
 
@@ -556,6 +633,11 @@ export function createTochter() {
 
   buildBob(head, c, r);
 
+  root.userData.npcDims = {
+    art: 'tochter', hipY: 0.32, thigh: 0.1 + 0.04 * 0.3, shin: 0.32 - 0.112,
+    sitzOffset: 0.035, liegeOffset: 0.095, hoehe: 0.92, shoulderY: 0.55, hipX: 0.048,
+    shinR: 0.035, armSpread: 0.32, armSwing: 0.05, arm: 0.1, unterarm: 0.1,
+  };
   return finalize(root);
 }
 

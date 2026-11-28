@@ -571,8 +571,8 @@ function klavier() {
     at(g, box(0.025, 0.02, 0.08, M.dark(), 0.003), -0.62 + i * 0.05, 0.75, 0.13, 0.02);
   }
   // Bank
-  at(g, box(0.8, 0.06, 0.34, mat('#4a2f37', { roughness: 0.9 }), 0.02), 0, 0.46, 0.62, 0.06);
-  for (const [x, z] of [[-0.35, 0.48], [0.35, 0.48], [-0.35, 0.76], [0.35, 0.76]]) at(g, box(0.05, 0.46, 0.05, holz, 0.01), x, 0, z, 0.46);
+  at(g, box(0.8, 0.06, 0.34, mat('#4a2f37', { roughness: 0.9 }), 0.02), 0, 0.46, 0.52, 0.06);
+  for (const [x, z] of [[-0.35, 0.38], [0.35, 0.38], [-0.35, 0.66], [0.35, 0.66]]) at(g, box(0.05, 0.46, 0.05, holz, 0.01), x, 0, z, 0.46);
   // Lampe, Orchidee, Bild
   at(g, cyl(0.06, 0.08, 0.02, M.dark(), 16), -0.45, 1.15, -0.1, 0.02);
   const arm = cyl(0.01, 0.01, 0.4, M.dark(), 6);
@@ -630,7 +630,7 @@ function schreibtisch() {
   at(st, cyl(0.025, 0.025, 0.4, M.steel(), 8), 0, 0.06, 0, 0.4);
   at(st, box(0.45, 0.07, 0.45, mat('#3a3a3c'), 0.03), 0, 0.46, 0, 0.07);
   at(st, box(0.42, 0.45, 0.05, mat('#3a3a3c'), 0.03), 0, 0.55, 0.22, 0.45);
-  st.position.set(0, 0, 0.55);
+  st.position.set(0, 0, 0.45);
   g.add(st);
   return g;
 }
@@ -1165,7 +1165,7 @@ export function buildWohnung() {
   add(pflanze(1.1), 6.85, 6.85);
   const auto = rutschauto();
   auto.name = 'rutschauto';
-  add(auto, 5.0, 6.75, 10);
+  add(auto, 3.95, 6.95, 10);
   const kb = kratzbaum();
   kb.name = 'kratzbaum';
   add(kb, 7.05, 10.05);
@@ -1191,7 +1191,7 @@ export function buildWohnung() {
   add(wagen, 3.65, 9.55, -35);
   const kiste1 = spielkiste('#7cc6e8');
   kiste1.name = 'spielkiste-wohnen';
-  add(kiste1, 3.2, 6.35, 0);
+  add(kiste1, 4.8, 6.3, 12);
   const kiste2 = spielkiste('#f6a5c0');
   kiste2.name = 'spielkiste-kinderzimmer';
   add(kiste2, 4.55, 3.6, 180);

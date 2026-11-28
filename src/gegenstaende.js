@@ -130,7 +130,7 @@ const LISTE = [
   ['Fernbedienung', 'fernbedienung', 6.35, 7.95, 10, 'mutter'],
   ['Wasserglas', 'glas', 3.3, 11.05, 15, 'mutter'],
   ['Bilderbuch', 'buch', 2.6, 11.0, 10, 'tochter'],
-  ['Stiftebecher', 'stiftebecher', 2.1, 3.35, 15, 'mutter'],
+  ['Stiftebecher', 'stiftebecher', 2.1, 3.4, 15, 'mutter'],
   ['Bilderrahmen', 'bilderrahmen', 0.3, 2.2, 20, 'mutter'],
   ['Wasserglas', 'glas', 8.4, 2.95, 15, 'mutter'],
   ['Buch', 'buch', 8.2, 5.2, 10, 'mutter'],

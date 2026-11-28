@@ -26,7 +26,7 @@ const C = {
   mouthDark: 0x7a3a3a,
   tongue: 0xf08f8f,
   hairMom: 0x3a2a22,
-  hairHighlight: 0x7f5a3e,
+  hairHighlight: 0x8f6646,
   hairKid: 0x3d2b22,
   cardigan: 0xf3d3cf,
   top: 0x1d1c1f,
@@ -311,7 +311,7 @@ export function createMutter() {
   root.add(buildArm('armRight', -1, new THREE.Vector3(-0.158, 1.175, -0.005), armOpts));
 
   // --- Head
-  const head = group('head', 0, 1.24, 0.005);
+  const head = group('head', 0, 1.235, 0.005);
   root.add(head);
   const c = new THREE.Vector3(0, 0.155, 0.01);
   const r = new THREE.Vector3(0.118, 0.142, 0.125);
@@ -327,7 +327,7 @@ export function createMutter() {
   for (const s of [-1, 1]) {
     const ear = mesh(new THREE.SphereGeometry(0.022, 14, 10), skin, 'ear');
     ear.scale.set(0.5, 1, 0.8);
-    ear.position.set(s * r.x * 0.98, c.y - 0.005, c.z - 0.005);
+    ear.position.set(s * r.x * 0.9, c.y - 0.005, c.z - 0.005);
     head.add(ear);
   }
 
@@ -339,6 +339,10 @@ export function createMutter() {
   });
 
   buildMomHair(head, c, r);
+
+  // Slightly larger head for villager proportions; scale an inner group so the
+  // animatable 'head' group keeps scale 1.
+  wrapScaled(head, 1.1);
 
   return finalize(root);
 }
@@ -360,12 +364,39 @@ function buildMomHair(head, c, r) {
 
   // Hanging hair to the shoulders, open at the face
   const prof = [
-    [1.04, 0.07], [1.06, 0.0], [1.08, -0.07], [1.12, -0.14], [1.17, -0.2], [1.2, -0.24], [1.12, -0.252],
+    [0.0, 0.163], [0.5, 0.148], [0.84, 0.115], [1.01, 0.07], [1.08, 0.02], [1.09, -0.04], [1.1, -0.1], [1.14, -0.17], [1.19, -0.23], [1.12, -0.252],
   ];
   const { geometry, points } = smoothLathe(prof, 48, {
     phiStart: 1.0, phiLength: Math.PI * 2 - 2.0, samples: 30,
   });
-  const curtain = mesh(geometry, hairSide, 'hairCurtain');
+  // Honey-brown highlight streaks as vertex colors (stronger toward the ends)
+  {
+    const segs = 48;
+    const n = points.length;
+    const dark = new THREE.Color(C.hairMom);
+    const light = new THREE.Color(C.hairHighlight);
+    const col = new THREE.Color();
+    const streaks = [1.45, 1.95, 2.35, 2.75, 3.3, 3.6, 4.05, 4.45, 4.85];
+    const colors = [];
+    for (let i = 0; i <= segs; i++) {
+      const phi = 1.0 + (i / segs) * (Math.PI * 2 - 2.0);
+      let w = 0;
+      streaks.forEach((sp, k) => {
+        const width = 0.06 + (k % 3) * 0.03;
+        w = Math.max(w, Math.exp(-((phi - sp) ** 2) / (2 * width * width)) * (0.55 + (k % 2) * 0.35));
+      });
+      for (let j = 0; j < n; j++) {
+        const t = j / (n - 1); // 0 crown .. 1 ends
+        const k = w * THREE.MathUtils.smoothstep(t, 0.25, 0.85);
+        col.copy(dark).lerp(light, k);
+        colors.push(col.r, col.g, col.b);
+      }
+    }
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  }
+  const curtain = mesh(geometry, new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.6, metalness: 0, side: THREE.DoubleSide,
+  }), 'hairCurtain');
   curtain.scale.set(r.x, 1, r.z);
   curtain.position.copy(c);
   hairGroup.add(curtain);
@@ -387,7 +418,7 @@ function buildMomHair(head, c, r) {
     for (let i = 0; i <= 6; i++) {
       const t = i / 6;
       const ang = s * (1.0 + 0.02 * t);
-      const rr = prof[0][0] + (1.19 - prof[0][0]) * t;
+      const rr = 1.0 + (1.19 - 1.0) * t;
       pts.push(new THREE.Vector3(
         Math.sin(ang) * rr * r.x, 0.06 - 0.29 * t, Math.cos(ang) * rr * r.z - 0.01 * t,
       ).add(c));
@@ -397,30 +428,14 @@ function buildMomHair(head, c, r) {
     hairGroup.add(lock);
   }
 
-  // Honey-brown highlight strands on the outside of the hair
-  const strandAngles = [1.3, 1.75, 2.4, 2.9, 3.4, 3.9, 4.55, 5.0];
-  strandAngles.forEach((phi, k) => {
-    const pts = points
-      .filter((_, i) => i % 3 === 0 && i < points.length - 2)
-      .map((p) => new THREE.Vector3(
-        Math.sin(phi) * (p.x + 0.012) * r.x, p.y, Math.cos(phi) * (p.x + 0.012) * r.z,
-      ).add(c));
-    // start on the cap
-    const top = surface(c, new THREE.Vector3(r.x * 1.08, r.y * 1.06, r.z * 1.08), phi, 0.75, 0.003).p;
-    pts.unshift(top);
-    const strand = mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.0028 + (k % 2) * 0.001, 6),
-      hi, 'hairHighlight',
-    );
-    hairGroup.add(strand);
-  });
-  // part line + a highlight on the fringe
+  // A lighter strand in the side-swept fringe
   const fr = [];
   for (let i = 0; i <= 8; i++) {
     const t = i / 8;
-    fr.push(surface(c, new THREE.Vector3(r.x * 1.12, r.y * 1.1, r.z * 1.12), -0.75 + t * 1.4, 0.72 - t * 0.38, 0.0).p);
+    fr.push(surface(c, new THREE.Vector3(r.x * 1.115, r.y * 1.095, r.z * 1.115), -0.6 + t * 1.25, 0.68 - t * 0.33, 0.0).p);
   }
-  hairGroup.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fr), 24, 0.003, 6), hi, 'hairHighlight'));
+  hairGroup.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fr), 24, 0.0035, 6),
+    mat(0x6e4e38, { roughness: 0.55 }), 'hairHighlight'));
 }
 
 // ---------------------------------------------------------------------------
@@ -524,8 +539,8 @@ export function createTochter() {
   head.add(skull);
   // chubby cheeks
   for (const s of [-1, 1]) {
-    const cheek = mesh(new THREE.SphereGeometry(0.05, 20, 14), skin, 'cheek');
-    cheek.position.set(s * 0.068, c.y - 0.05, c.z + 0.058);
+    const cheek = mesh(new THREE.SphereGeometry(0.046, 20, 14), skin, 'cheek');
+    cheek.position.set(s * 0.058, c.y - 0.052, c.z + 0.062);
     head.add(cheek);
     const ear = mesh(new THREE.SphereGeometry(0.022, 14, 10), skin, 'ear');
     ear.scale.set(0.5, 1, 0.8);
@@ -587,12 +602,20 @@ function buildBob(head, c, r) {
   // Uneven bob ends
   for (let i = 0; i < 9; i++) {
     const a = 0.95 + (i / 8) * (Math.PI * 2 - 1.9);
-    const tip = mesh(new THREE.ConeGeometry(0.02, 0.035, 8), hair, 'bobTip');
+    const tip = mesh(new THREE.ConeGeometry(0.016, 0.022, 8), hair, 'bobTip');
     tip.scale.set(1, 1, 0.5);
     tip.position.set(Math.sin(a) * 1.13 * r.x, c.y - 0.135 - (i % 2) * 0.008, Math.cos(a) * 1.13 * r.z + c.z);
     tip.rotation.set(Math.PI, a, 0);
     hairGroup.add(tip);
   }
+}
+
+function wrapScaled(g, k) {
+  const model = new THREE.Group();
+  model.name = 'headModel';
+  model.scale.setScalar(k);
+  while (g.children.length) model.add(g.children[0]);
+  g.add(model);
 }
 
 function finalize(root) {

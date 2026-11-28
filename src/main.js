@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { buildWohnung, MILI_START } from './wohnung.js';
+import { buildWohnung, MILI_START, NPC_START } from './wohnung.js';
+import { createMutter, createTochter } from './npcs.js';
 import { createMili } from './mili.js';
 
 const params = new URLSearchParams(location.search);
@@ -42,12 +43,23 @@ mili.rotation.y = -THREE.MathUtils.degToRad(MILI_START.rotDeg);
 mili.scale.setScalar(1.6); // im Spiel etwas groesser als real, damit man sie am Handy gut sieht
 scene.add(mili);
 
+const npcs = { mutter: createMutter(), tochter: createTochter() };
+for (const [key, obj] of Object.entries(npcs)) {
+  const p = NPC_START[key];
+  obj.position.set(p.x, 0, p.z);
+  obj.rotation.y = -THREE.MathUtils.degToRad(p.rotDeg);
+  scene.add(obj);
+}
+
 // Kamera: Uebersicht von schraeg oben (Sueden), oder Nahansicht auf Mili mit ?view=mili
 const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100);
 function setView() {
   const view = params.get('view') || 'overview';
   const aspect = window.innerWidth / window.innerHeight;
-  if (view === 'mili') {
+  if (view === 'kueche') {
+    camera.position.set(1.0, 3.0, 8.6);
+    camera.lookAt(0.6, 0.7, 11.0);
+  } else if (view === 'mili') {
     camera.position.set(MILI_START.x - 0.4, 2.3, MILI_START.z + 1.55);
     camera.lookAt(MILI_START.x, 0.35, MILI_START.z - 0.1);
   } else {

@@ -49,7 +49,8 @@ function sphere(r, material, sx = 1, sy = 1, sz = 1) {
   m.receiveShadow = true;
   return m;
 }
-// Objekt an Position (x, z) stellen, um rot Grad gedreht (positiv = im Uhrzeigersinn von oben).
+// Objekt an Position (x, z) stellen, um rot Grad gedreht.
+// Vorderseite bei 0 Grad = +z (Sueden). 90 = Blick nach Westen, -90 = Blick nach Osten, 180 = Blick nach Norden.
 function place(obj, x, z, rotDeg = 0, y = 0) {
   obj.position.set(x, y, z);
   obj.rotation.y = -THREE.MathUtils.degToRad(rotDeg);
@@ -1098,27 +1099,27 @@ export function buildWohnung() {
 
   // --- Wohnen / Essen
   add(teppich(2.0, 2.7), 6.25, 8.15, ANG_OST);
-  add(sofa(), 7.35, 8.0, ANG_OST - 90);
-  add(salontisch(), 6.2, 8.0, ANG_OST - 90);
+  add(sofa(), 7.35, 8.0, ANG_OST + 90);
+  add(salontisch(), 6.2, 8.0, ANG_OST + 90);
   add(stehlampe(), 7.85, 6.85);
   add(sideboard(), 5.75, 6.62, ANG_Z3);
   add(pflanze(1.1), 6.85, 6.85);
   add(rutschauto(), 5.0, 6.75, 10);
   add(kratzbaum(), 7.05, 10.05);
-  add(haiHoehleMitHaus(), 7.25, 9.45, ANG_OST - 90);
+  add(haiHoehleMitHaus(), 7.25, 9.45, ANG_OST + 90);
   add(waeschekorb(), 6.55, 9.75, -15);
   add(futterstelle(), 6.3, 10.12);
   add(esstisch(), 2.95, 10.95);
   add(hochstuhl(), 4.0, 10.55, 200);
   add(haengeOrchidee(), 2.05, 11.75);
   add(haengeOrchidee(), 3.9, 11.7);
-  add(tvMoebel(), 2.72, 7.35, 90);
-  add(hochschrank(), 2.75, 6.35, 90);
-  add(saugroboter(), 2.72, 8.25, 90);
-  add(spielkueche(), 2.0, 9.35, 90);
+  add(tvMoebel(), 2.72, 7.35, -90);
+  add(hochschrank(), 2.75, 6.35, -90);
+  add(saugroboter(), 2.72, 8.25, -90);
+  add(spielkueche(), 2.0, 9.35, -90);
 
   // --- Kueche
-  add(hochschrankKueche(1.5), -1.15, 10.35, 90);
+  add(hochschrankKueche(1.5), -1.15, 10.35, -90);
   add(kuechenzeile(2.4, 0.15, -0.75), -0.25, 11.65, 180);
   add(kuechenzeile(1.3), -0.2, 9.4);
   add(wasserkocherUndCo(), -0.2, 9.45, 0, 0.94);
@@ -1126,29 +1127,29 @@ export function buildWohnung() {
 
   // --- Bad und WC
   add(badewanne(), -0.6, 8.7, 0);
-  add(lavabo(0.9, true), -1.2, 7.85, 90);
-  add(toilette(), -1.2, 7.25, 90);
+  add(lavabo(0.9, true), -1.2, 7.85, -90);
+  add(toilette(), -1.2, 7.25, -90);
   add(toepfchen(), -0.55, 7.4, 30);
-  add(toilette(), -1.2, 6.3, 90);
+  add(toilette(), -1.2, 6.3, -90);
   add(lavabo(0.45), 0.2, 5.95, 0);
 
   // --- Vorplatz
   add(fussmatte(), 0.35, 4.95);
 
   // --- Zimmer 1: Klavierzimmer
-  add(klavier(), 0.3, 2.65, 90);
+  add(klavier(), 0.3, 2.65, -90);
   add(pflanzenregal(), 0.3, 1.35);
   add(katzenklo(), 1.0, 0.35);
   add(katzenklo(), 1.6, 0.35);
-  add(aquariumKommode(), 2.1, 1.4, -90);
-  add(schreibtisch(), 2.05, 3.0, -90);
+  add(aquariumKommode(), 2.1, 1.4, 90);
+  add(schreibtisch(), 2.05, 3.0, 90);
 
   // --- Zimmer 2: Kinderzimmer
   add(kinderbett(), 5.15, 1.2, 0);
   add(laufgitter(), 3.75, 1.3);
   add(deckenhoehle(), 3.45, 3.25);
-  add(kommode(1.0, 0.9, 0.45), 2.88, 1.6, 90);
-  add(spielzeugXylophon(), 5.35, 3.55, -90);
+  add(kommode(1.0, 0.9, 0.45), 2.88, 1.6, -90);
+  add(spielzeugXylophon(), 5.35, 3.55, 90);
   add(ballon('#f0428f', 1.1), 4.55, 2.3);
   add(ballon('#8e5bd6', 1.0), 5.35, 2.7);
 
@@ -1174,3 +1175,9 @@ export function buildWohnung() {
 
 // Wo Mili am Anfang sitzt (auf dem Teppich)
 export const MILI_START = { x: 5.75, z: 8.75, rotDeg: 15 };
+
+// Startpositionen der NPCs: Mutter kocht in der Kueche, Tochter spielt an der Spielkueche
+export const NPC_START = {
+  mutter: { x: 0.45, z: 10.95, rotDeg: 0 },
+  tochter: { x: 2.6, z: 9.35, rotDeg: 90 },
+};

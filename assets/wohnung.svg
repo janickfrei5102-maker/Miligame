@@ -1,0 +1,379 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -40 730 800" width="730" height="800">
+  <!-- Wohnung 721 in Draufsicht, Comic-Stil. Massstab: 60 px = 1 m -->
+  <defs>
+    <style>
+      .wall { fill: none; stroke: #3a2a22; stroke-width: 9; stroke-linejoin: round; }
+      .ol { stroke: #3a2a22; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+      .thin { stroke: #3a2a22; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+      .lbl { font-family: Fredoka, Inter, sans-serif; font-weight: 800; font-size: 15px; fill: #3a2a22; text-anchor: middle; }
+      .lblbg { fill: #fffaf0; stroke: #3a2a22; stroke-width: 2.5; }
+      .door { fill: none; stroke: #3a2a22; stroke-width: 2; stroke-dasharray: 4 3; }
+    </style>
+    <!-- Parkett im Wuerfelmuster -->
+    <pattern id="parkett" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#d99b55"/>
+      <path d="M0 3 H12 M0 6 H12 M0 9 H12 M15 12 V24 M18 12 V24 M21 12 V24" stroke="#c4843f" stroke-width="1.2"/>
+      <rect x="12" y="0" width="12" height="12" fill="#e3a964"/>
+      <path d="M15 0 V12 M18 0 V12 M21 0 V12" stroke="#c98b46" stroke-width="1.2"/>
+      <rect x="0" y="12" width="12" height="12" fill="#e3a964"/>
+      <path d="M0 15 H12 M0 18 H12 M0 21 H12" stroke="#c98b46" stroke-width="1.2"/>
+    </pattern>
+    <!-- Laminat -->
+    <pattern id="laminat" width="80" height="18" patternUnits="userSpaceOnUse">
+      <rect width="80" height="18" fill="#e8c38f"/>
+      <path d="M0 17.5 H80 M30 0 V18" stroke="#cfa56e" stroke-width="1.5"/>
+      <rect x="0" y="9" width="80" height="0.01" fill="none"/>
+    </pattern>
+    <pattern id="laminat2" width="80" height="18" patternUnits="userSpaceOnUse" patternTransform="translate(40 0)">
+      <rect width="80" height="18" fill="#e8c38f"/>
+      <path d="M0 17.5 H80 M30 0 V18" stroke="#cfa56e" stroke-width="1.5"/>
+    </pattern>
+    <!-- Plaettli -->
+    <pattern id="plaettli" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill="#b9c0c6"/>
+      <path d="M0 0.5 H20 M0.5 0 V20" stroke="#98a0a8" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="plaettliHell" width="18" height="18" patternUnits="userSpaceOnUse">
+      <rect width="18" height="18" fill="#dfe4e8"/>
+      <path d="M0 0.5 H18 M0.5 0 V18" stroke="#b9c0c6" stroke-width="1.2"/>
+    </pattern>
+    <!-- Teppich gewebt -->
+    <pattern id="weave" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#c9c3b8"/>
+      <rect x="0" y="0" width="5" height="5" fill="#b8b1a4"/>
+      <rect x="5" y="5" width="5" height="5" fill="#b8b1a4"/>
+    </pattern>
+    <!-- Balkonboden -->
+    <pattern id="balkon" width="40" height="40" patternUnits="userSpaceOnUse">
+      <rect width="40" height="40" fill="#b97a62"/>
+      <rect x="20" width="20" height="20" fill="#6f7378"/>
+      <rect y="20" width="20" height="20" fill="#6f7378"/>
+      <path d="M0 5 H20 M0 10 H20 M0 15 H20 M25 0 V20 M30 0 V20 M35 0 V20 M5 20 V40 M10 20 V40 M15 20 V40 M20 25 H40 M20 30 H40 M20 35 H40" stroke="#00000022" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="12" height="12" fill="#d7d9dc"/>
+      <path d="M0 0 V12" stroke="#b5b8bc" stroke-width="5"/>
+    </pattern>
+    <pattern id="netz" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 0 L10 10 M10 0 L0 10" stroke="#2b2b2b" stroke-width="0.8" opacity=".45"/>
+    </pattern>
+
+    <!-- Mili von oben -->
+    <g id="miliTop">
+      <path class="thin" fill="#c9a888" d="M-2 14 C-4 30 6 38 18 36 C26 35 28 30 26 28 C18 32 8 28 6 14 Z"/>
+      <path fill="#2e2420" d="M16 30 C22 31 26 30 27 28 C27 34 22 37 16 36 Z"/>
+      <path fill="#8a6a55" d="M3 22 L8 21 L9 25 L4 26 Z M10 29 L14 28 L14 33 L10 33 Z"/>
+      <ellipse class="thin" cx="0" cy="4" rx="13" ry="17" fill="#f1d9bd"/>
+      <path class="thin" fill="#e7c9a9" d="M-11 -20 L-13 -32 L-3 -24 Z M11 -20 L13 -32 L3 -24 Z"/>
+      <circle class="thin" cx="0" cy="-16" r="11" fill="#f1d9bd"/>
+      <path d="M-3 -24 V-19 M0 -25 V-19 M3 -24 V-19" stroke="#a07a5f" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- ============ AUSSEN ============ -->
+  <rect x="-70" y="-40" width="730" height="800" fill="#a9cf86"/>
+  <!-- Treppenhaus -->
+  <rect x="-62" y="140" width="98" height="200" fill="url(#hatch)" stroke="#3a2a22" stroke-width="3"/>
+  <path d="M-52 160 H26 M-52 180 H26 M-52 200 H26 M-52 300 H26 M-52 320 H26" stroke="#8d9196" stroke-width="3"/>
+
+  <!-- ============ BOEDEN ============ -->
+  <!-- Zimmer 1, 2 -->
+  <rect x="36" y="0" width="180" height="192" fill="url(#laminat)"/>
+  <rect x="216" y="0" width="204" height="192" fill="url(#laminat2)"/>
+  <!-- Zimmer 3 -->
+  <polygon points="420,72 612,72 636,300 420,264" fill="url(#laminat)"/>
+  <!-- Vorplatz -->
+  <polygon points="36,192 420,192 420,264 324,264 324,444 144,444 144,252 36,252" fill="url(#parkett)"/>
+  <!-- WC, Bad -->
+  <rect x="36" y="252" width="108" height="72" fill="url(#plaettliHell)"/>
+  <rect x="36" y="324" width="108" height="120" fill="url(#plaettliHell)"/>
+  <!-- Kueche -->
+  <rect x="36" y="444" width="180" height="180" fill="url(#plaettli)"/>
+  <!-- Wohnen/Essen -->
+  <polygon points="324,264 420,264 636,300 612,624 216,624 216,444 324,444" fill="url(#parkett)"/>
+  <!-- Balkon -->
+  <rect x="408" y="624" width="192" height="108" fill="url(#balkon)"/>
+
+  <!-- ============ WAENDE ============ -->
+  <g class="wall">
+    <!-- Aussenhuelle -->
+    <path d="M36 0 H420 M420 72 H612 L636 300 L612 624 H600"/>
+    <path d="M408 624 H36 V0"/>
+    <!-- Innen -->
+    <path d="M216 0 V192 M420 0 V264 M36 192 H420 M420 264 L636 300 M420 72 H612"/>
+    <path d="M36 252 H144 V444 M36 324 H144 M36 444 H324 V264 H420 M216 444 V624"/>
+  </g>
+  <!-- Balkon-Gelaender mit Katzennetz -->
+  <rect x="408" y="624" width="192" height="108" fill="url(#netz)"/>
+  <path d="M408 624 V732 H600 V624" fill="none" stroke="#5b6066" stroke-width="6"/>
+  <path d="M408 624 V732 H600 V624" fill="none" stroke="#2b2b2b" stroke-width="2" stroke-dasharray="2 4"/>
+
+  <!-- ============ TUEREN UND FENSTER ============ -->
+  <g>
+    <!-- Wohnungstuer (Treppenhaus -> Vorplatz) -->
+    <rect x="30" y="200" width="12" height="46" fill="#c9915a"/>
+    <path class="door" d="M36 200 A46 46 0 0 1 82 246"/>
+    <rect x="44" y="204" width="26" height="38" rx="4" fill="#7c5a43" stroke="#3a2a22" stroke-width="2"/>
+    <!-- Zimmer 1 -->
+    <rect x="148" y="186" width="54" height="12" fill="#d99b55"/>
+    <!-- Zimmer 2 -->
+    <rect x="232" y="186" width="54" height="12" fill="#d99b55"/>
+    <!-- Zimmer 3 -->
+    <rect x="414" y="206" width="12" height="48" fill="#d99b55"/>
+    <!-- WC, Bad -->
+    <rect x="138" y="268" width="12" height="44" fill="#d99b55"/>
+    <rect x="138" y="372" width="12" height="48" fill="#d99b55"/>
+    <!-- Kueche <-> Vorplatz -->
+    <rect x="152" y="438" width="54" height="12" fill="#d99b55"/>
+    <!-- Kueche <-> Wohnen -->
+    <rect x="210" y="476" width="12" height="54" fill="#d99b55"/>
+    <!-- Vorplatz <-> Wohnen -->
+    <rect x="336" y="258" width="66" height="12" fill="#d99b55"/>
+    <!-- Balkontuer -->
+    <rect x="456" y="618" width="62" height="12" fill="#cfe6ef" stroke="#3a2a22" stroke-width="2"/>
+    <!-- Fenster -->
+    <g fill="#cfe6ef" stroke="#3a2a22" stroke-width="2">
+      <rect x="80" y="-6" width="96" height="12"/>
+      <rect x="270" y="-6" width="104" height="12"/>
+      
+      <rect x="484" y="66" width="100" height="12"/>
+      <rect x="240" y="618" width="110" height="12"/>
+      <rect x="86" y="618" width="90" height="12"/>
+      <rect x="618" y="400" width="12" height="90" transform="rotate(-4 624 445)"/>
+    </g>
+  </g>
+
+  <!-- ============ ZIMMER 1: KLAVIER ============ -->
+  <g>
+    <!-- Katzenklos unter dem Fenster -->
+    <rect class="ol" x="92" y="12" width="34" height="30" rx="8" fill="#f4f4f2"/>
+    <rect class="ol" x="132" y="12" width="34" height="30" rx="8" fill="#f4f4f2"/>
+    <circle cx="109" cy="30" r="7" fill="#6d6d6d"/>
+    <circle cx="149" cy="30" r="7" fill="#6d6d6d"/>
+    <!-- Klavier -->
+    <rect class="ol" x="42" y="66" width="34" height="104" rx="3" fill="#d2a066"/>
+    <rect x="70" y="70" width="6" height="96" fill="#fdfaf3"/>
+    <path d="M70 76 H76 M70 84 H76 M70 92 H76 M70 100 H76 M70 108 H76 M70 116 H76 M70 124 H76 M70 132 H76 M70 140 H76 M70 148 H76 M70 156 H76" stroke="#3a2a22" stroke-width="1"/>
+    <rect class="ol" x="84" y="92" width="18" height="52" rx="3" fill="#5a3a44"/>
+    <!-- Orchideen -->
+    <circle cx="58" cy="60" r="6" fill="#f4d7e8" class="thin"/>
+    <!-- Aquarium -->
+    <rect class="ol" x="178" y="22" width="30" height="56" rx="3" fill="#7fc6d9"/>
+    <path d="M186 40 c3 -3 6 3 9 0 M190 58 c3 -3 6 3 9 0" stroke="#ff8f3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Schreibtisch + Stuhl -->
+    <rect class="ol" x="172" y="98" width="36" height="66" rx="3" fill="#efe3cf"/>
+    <circle class="ol" cx="156" cy="132" r="13" fill="#4b4b4b"/>
+    <rect x="178" y="108" width="20" height="14" fill="#9ec1e8" transform="rotate(8 188 115)"/>
+  </g>
+
+  <!-- ============ ZIMMER 2: KINDERZIMMER ============ -->
+  <g>
+    <!-- Kinderbett -->
+    <rect class="ol" x="356" y="34" width="58" height="118" rx="5" fill="#ffffff"/>
+    <rect x="362" y="40" width="46" height="106" rx="3" fill="#c9bfe3"/>
+    <circle class="thin" cx="378" cy="62" r="9" fill="#ffffff"/>
+    <circle cx="374" cy="60" r="2.5" fill="#222"/><circle cx="382" cy="60" r="2.5" fill="#222"/>
+    <circle class="thin" cx="394" cy="96" r="8" fill="#9a6b44"/>
+    <circle class="thin" cx="376" cy="118" r="8" fill="#ffffff"/>
+    <circle cx="372" cy="116" r="2.3" fill="#222"/><circle cx="380" cy="116" r="2.3" fill="#222"/>
+    <!-- Laufgitter mit Panda-Muster -->
+    <rect class="ol" x="236" y="28" width="92" height="70" rx="4" fill="#f5ead8"/>
+    <circle cx="260" cy="50" r="7" fill="#fff" stroke="#222" stroke-width="2"/>
+    <circle cx="300" cy="72" r="7" fill="#fff" stroke="#222" stroke-width="2"/>
+    <!-- Deckenhoehle ueber Waeschestaender -->
+    <path class="ol" d="M230 104 H334 L326 176 H238 Z" fill="#a5aab0"/>
+    <path d="M250 108 L246 172 M282 108 L282 172 M314 108 L318 172" stroke="#8b9096" stroke-width="2"/>
+    <!-- Ballone -->
+    <path d="M300 34 Q296 50 304 64" stroke="#3a2a22" stroke-width="1.5" fill="none"/>
+    <circle class="ol" cx="300" cy="22" r="13" fill="#9b5fd6"/>
+    <path d="M396 176 Q392 166 398 160" stroke="#3a2a22" stroke-width="1.5" fill="none"/>
+    <circle class="ol" cx="398" cy="166" r="13" fill="#f0428f"/>
+  </g>
+
+  <!-- ============ ZIMMER 3: SCHLAFZIMMER ============ -->
+  <g>
+    <!-- Schrank -->
+    <rect class="ol" x="426" y="86" width="30" height="160" fill="#f6f2ea"/>
+    <rect x="426" y="166" width="30" height="80" fill="#e1c49c" class="ol"/>
+    <!-- Bett -->
+    <rect class="ol" x="486" y="94" width="112" height="134" rx="5" fill="#f2eee8"/>
+    <rect x="492" y="100" width="100" height="124" rx="3" fill="#a8d2e6"/>
+    <rect class="thin" x="498" y="104" width="38" height="20" rx="6" fill="#ffffff"/>
+    <rect class="thin" x="548" y="104" width="38" height="20" rx="6" fill="#ffffff"/>
+    <path class="ol" d="M494 140 C520 128 540 150 562 136 C578 128 592 142 592 150 L590 218 C560 226 530 210 496 220 Z" fill="#efe5d4"/>
+    <!-- Nachttische -->
+    <rect class="ol" x="466" y="96" width="18" height="18" fill="#efe3cf"/>
+    <rect class="ol" x="600" y="96" width="18" height="18" fill="#efe3cf"/>
+    <circle cx="475" cy="105" r="6" fill="#fff" class="thin"/>
+    <circle cx="609" cy="105" r="6" fill="#fff" class="thin"/>
+  </g>
+
+  <!-- ============ VORPLATZ ============ -->
+  <g>
+    <rect class="ol" x="228" y="286" width="48" height="112" fill="#f6efe2"/>
+    <path d="M252 286 V398" stroke="#3a2a22" stroke-width="2"/>
+    <circle cx="248" cy="342" r="2.5" fill="#3a2a22"/><circle cx="256" cy="342" r="2.5" fill="#3a2a22"/>
+  </g>
+
+  <!-- ============ WC ============ -->
+  <g>
+    <ellipse class="ol" cx="66" cy="290" rx="18" ry="14" fill="#ffffff"/>
+    <ellipse cx="68" cy="290" rx="10" ry="7" fill="#cfe6ef"/>
+    <rect class="ol" x="40" y="278" width="10" height="24" fill="#ffffff"/>
+    <path class="ol" d="M104 256 H132 V274 C132 280 104 280 104 274 Z" fill="#ffffff"/>
+  </g>
+
+  <!-- ============ BAD ============ -->
+  <g>
+    <rect class="ol" x="42" y="330" width="44" height="106" rx="12" fill="#ffffff"/>
+    <rect x="48" y="336" width="32" height="94" rx="9" fill="#9fd4ec"/>
+    <!-- Quietscheente -->
+    <ellipse class="thin" cx="64" cy="390" rx="8" ry="6" fill="#ffd23f"/>
+    <circle class="thin" cx="69" cy="384" r="4.5" fill="#ffd23f"/>
+    <path d="M73 384 l4 1 -4 2 z" fill="#ff8f3d"/>
+    <!-- Doppellavabo -->
+    <rect class="ol" x="92" y="328" width="46" height="22" rx="8" fill="#ffffff"/>
+    <ellipse cx="104" cy="339" rx="6" ry="5" fill="#cfe6ef"/>
+    <ellipse cx="126" cy="339" rx="6" ry="5" fill="#cfe6ef"/>
+    <!-- Toilette + Toepfchen -->
+    <ellipse class="ol" cx="122" cy="424" rx="12" ry="14" fill="#ffffff"/>
+    <rect class="ol" x="110" y="434" width="24" height="7" fill="#ffffff"/>
+    <ellipse class="thin" cx="100" cy="404" rx="8" ry="7" fill="#f4f4f2"/>
+  </g>
+
+  <!-- ============ KUECHE ============ -->
+  <g>
+    <!-- Hochschrank / Kuehlschrank mit Zeichnungen -->
+    <rect class="ol" x="42" y="450" width="36" height="68" fill="#ffffff"/>
+    <rect x="46" y="458" width="12" height="14" fill="#f49ac1"/>
+    <rect x="60" y="470" width="12" height="12" fill="#8fd18b"/>
+    <rect x="48" y="488" width="14" height="12" fill="#7fc6d9"/>
+    <!-- Arbeitsflaeche links -->
+    <rect class="ol" x="42" y="522" width="30" height="96" fill="#8b8f93"/>
+    <rect x="46" y="540" width="22" height="30" rx="3" fill="#222"/>
+    <!-- Arbeitsflaeche unten mit Spuele -->
+    <rect class="ol" x="72" y="588" width="112" height="30" fill="#8b8f93"/>
+    <rect class="ol" x="104" y="592" width="34" height="22" rx="5" fill="#d9dde0"/>
+    <!-- Arbeitsflaeche rechts mit Wasserkocher, Brotkasten -->
+    <rect class="ol" x="184" y="548" width="26" height="70" fill="#8b8f93"/>
+    <circle class="thin" cx="197" cy="566" r="7" fill="#2b2b2b"/>
+    <circle class="thin" cx="197" cy="596" r="9" fill="#c0c4c8"/>
+    <!-- Lernturm mit Malvorlage -->
+    <rect class="ol" x="120" y="470" width="30" height="30" fill="#ffffff"/>
+    <rect x="125" y="475" width="20" height="20" fill="#ffd6e7"/>
+  </g>
+
+  <!-- ============ WOHNEN / ESSEN ============ -->
+  <g>
+    <!-- Teppich -->
+    <rect class="ol" x="400" y="336" width="150" height="150" fill="url(#weave)"/>
+    <!-- Salontisch dreieckig -->
+    <path class="ol" d="M430 392 C460 384 506 382 518 390 C516 410 500 428 470 432 C450 432 432 420 430 392 Z" fill="#d9a86c"/>
+    <rect x="456" y="398" width="28" height="16" rx="3" fill="#333" transform="rotate(-6 470 406)"/>
+    <!-- Sofa mit Recamiere -->
+    <rect class="ol" x="572" y="330" width="36" height="170" rx="8" fill="#c8c8c3"/>
+    <rect class="ol" x="556" y="336" width="32" height="160" rx="6" fill="#dcdcd7"/>
+    <rect class="ol" x="500" y="444" width="76" height="52" rx="6" fill="#dcdcd7"/>
+    <path d="M556 390 H588 M556 440 H588" stroke="#b9b9b3" stroke-width="2"/>
+    <circle cx="570" cy="356" r="9" fill="#f0e0cc" class="thin"/>
+    <path class="thin" d="M520 452 C536 446 552 456 566 452 C568 468 550 480 528 476 Z" fill="#eef2f7"/>
+    <!-- Stehlampe -->
+    <circle class="ol" cx="590" cy="312" r="15" fill="#fffdf5"/>
+    <!-- Sideboard an der schraegen Wand -->
+    <rect class="ol" x="440" y="276" width="96" height="24" fill="#ffffff" transform="rotate(9.5 488 288)"/>
+    <rect x="448" y="276" width="96" height="6" fill="#d9a86c" transform="rotate(9.5 488 288)"/>
+    <!-- Bambus -->
+    <circle class="thin" cx="430" cy="290" r="9" fill="#7fb069"/>
+    <path d="M422 284 L438 296 M438 284 L422 296" stroke="#4f7d3a" stroke-width="2"/>
+    <!-- Kratzbaum in der Ecke -->
+    <circle class="ol" cx="578" cy="584" r="24" fill="#f3ead8"/>
+    <circle class="ol" cx="578" cy="584" r="14" fill="#e6d3a6"/>
+    <circle class="ol" cx="560" cy="566" r="16" fill="#f3ead8"/>
+    <circle cx="578" cy="584" r="5" fill="#c2a46b"/>
+    <!-- Haifisch-Hoehle -->
+    <circle class="ol" cx="586" cy="528" r="18" fill="#9aa0a6"/>
+    <path d="M572 530 l4 6 4 -6 4 6 4 -6 4 6 4 -6" stroke="#fff" stroke-width="2.5" fill="none"/>
+    <circle cx="580" cy="520" r="2.5" fill="#222"/>
+    <!-- Katzenhaus No.1 -->
+    <rect class="ol" x="520" y="576" width="34" height="34" rx="8" fill="#3d4148"/>
+    <rect x="525" y="581" width="24" height="24" rx="6" fill="none" stroke="#f3f0ea" stroke-width="2.5"/>
+    <text x="537" y="597" font-family="Inter, sans-serif" font-weight="800" font-size="9" fill="#f3f0ea" text-anchor="middle">No.1</text>
+    <!-- Waeschekorb pink -->
+    <rect class="ol" x="510" y="510" width="34" height="26" rx="5" fill="#e83f8e"/>
+    <path d="M514 516 C520 510 530 520 540 514 L540 530 L514 530 Z" fill="#2f2f2f"/>
+    <circle cx="522" cy="526" r="3" fill="#f7a8cd"/>
+    <!-- Futterstelle -->
+    <rect x="420" y="590" width="34" height="26" rx="6" fill="#e8e8e8" class="thin"/>
+    <circle class="thin" cx="430" cy="603" r="8" fill="#ffffff"/>
+    <circle cx="430" cy="603" r="4" fill="#9fd4ec"/>
+    <circle class="thin" cx="446" cy="603" r="6" fill="#f2a0b8"/>
+    <!-- Esstisch mit hochgestellten Stuehlen -->
+    <rect class="ol" x="246" y="518" width="86" height="74" rx="3" fill="#c48a4f"/>
+    <g fill="#e0b27b" stroke="#3a2a22" stroke-width="2">
+      <rect x="252" y="524" width="32" height="26" rx="3"/>
+      <rect x="294" y="524" width="32" height="26" rx="3"/>
+      <rect x="252" y="560" width="32" height="26" rx="3"/>
+      <rect x="294" y="560" width="32" height="26" rx="3"/>
+    </g>
+    <g fill="#8a5a2e">
+      <circle cx="256" cy="528" r="2.5"/><circle cx="280" cy="528" r="2.5"/><circle cx="256" cy="546" r="2.5"/><circle cx="280" cy="546" r="2.5"/>
+      <circle cx="298" cy="528" r="2.5"/><circle cx="322" cy="528" r="2.5"/><circle cx="298" cy="546" r="2.5"/><circle cx="322" cy="546" r="2.5"/>
+      <circle cx="256" cy="564" r="2.5"/><circle cx="280" cy="564" r="2.5"/><circle cx="256" cy="582" r="2.5"/><circle cx="280" cy="582" r="2.5"/>
+      <circle cx="298" cy="564" r="2.5"/><circle cx="322" cy="564" r="2.5"/><circle cx="298" cy="582" r="2.5"/><circle cx="322" cy="582" r="2.5"/>
+    </g>
+    <!-- Hochstuhl -->
+    <rect class="ol" x="346" y="568" width="26" height="30" rx="3" fill="#e0b27b"/>
+    <path d="M350 576 H368 M350 586 H368" stroke="#3a2a22" stroke-width="2"/>
+    <!-- TV-Moebel + Fernseher -->
+    <rect class="ol" x="330" y="308" width="24" height="96" fill="#ffffff"/>
+    <rect x="330" y="308" width="6" height="96" fill="#d9a86c"/>
+    <rect class="ol" x="350" y="316" width="7" height="80" fill="#1f1f22"/>
+    <!-- Saugroboter -->
+    <circle class="ol" cx="348" cy="290" r="12" fill="#f4f4f4"/>
+    <circle cx="348" cy="290" r="3" fill="#6fc3ff"/>
+    <!-- Spielkueche + Grill -->
+    <rect class="ol" x="226" y="452" width="40" height="22" fill="#ffffff"/>
+    <circle cx="236" cy="463" r="5" fill="#e74c3c"/><circle cx="252" cy="463" r="5" fill="#f4c542"/>
+    <rect class="ol" x="272" y="452" width="22" height="20" fill="#7c8086"/>
+    <!-- Rutschauto -->
+    <rect class="ol" x="456" y="304" width="30" height="16" rx="7" fill="#e3342f"/>
+    <circle cx="462" cy="322" r="4" fill="#222"/><circle cx="480" cy="322" r="4" fill="#222"/>
+  </g>
+
+  <!-- ============ BALKON ============ -->
+  <g>
+    <!-- Sessel -->
+    <rect class="ol" x="418" y="640" width="36" height="36" rx="6" fill="#8d9095"/>
+    <rect class="ol" x="418" y="686" width="36" height="36" rx="6" fill="#8d9095"/>
+    <circle class="ol" cx="474" cy="682" r="16" fill="#c9ccd0"/>
+    <!-- Pflanzen -->
+    <circle class="ol" cx="572" cy="700" r="22" fill="#5f9e4f"/>
+    <circle class="ol" cx="556" cy="660" r="16" fill="#79b85f"/>
+    <circle class="ol" cx="586" cy="648" r="12" fill="#4f8a43"/>
+    <rect class="ol" x="510" y="704" width="40" height="22" fill="#4a4e54"/>
+    <path d="M516 710 l6 -8 M528 712 l4 -10 M540 710 l6 -8" stroke="#79b85f" stroke-width="3"/>
+    <!-- Lampions -->
+    <path d="M414 636 Q504 666 594 636" stroke="#3a2a22" stroke-width="1.5" fill="none"/>
+    <circle cx="434" cy="643" r="5" fill="#f28b82"/><circle cx="458" cy="650" r="5" fill="#a8e6a3"/>
+    <circle cx="482" cy="654" r="5" fill="#fbe38e"/><circle cx="506" cy="655" r="5" fill="#f28b82"/>
+    <circle cx="530" cy="653" r="5" fill="#a8e6a3"/><circle cx="554" cy="648" r="5" fill="#fbe38e"/>
+    <circle cx="576" cy="642" r="5" fill="#f28b82"/>
+  </g>
+
+  <!-- ============ MILI ============ -->
+  <use href="#miliTop" transform="translate(424 466) rotate(-15) scale(1.15)"/>
+
+  <!-- ============ BESCHRIFTUNG ============ -->
+  <g>
+    <g transform="translate(126 156)"><rect class="lblbg" x="-36" y="-14" width="72" height="22" rx="11"/><text class="lbl" y="2">Klavier</text></g>
+    <g transform="translate(266 160)"><rect class="lblbg" x="-36" y="-14" width="72" height="22" rx="11"/><text class="lbl" y="2">Kinder</text></g>
+    <g transform="translate(540 250)"><rect class="lblbg" x="-38" y="-14" width="76" height="22" rx="11"/><text class="lbl" y="2">Schlafen</text></g>
+    <g transform="translate(200 230)"><rect class="lblbg" x="-42" y="-14" width="84" height="22" rx="11"/><text class="lbl" y="2">Vorplatz</text></g>
+    <g transform="translate(90 316)"><rect class="lblbg" x="-24" y="-12" width="48" height="20" rx="10"/><text class="lbl" y="3" font-size="13">WC</text></g>
+    <g transform="translate(110 376)"><rect class="lblbg" x="-24" y="-12" width="48" height="20" rx="10"/><text class="lbl" y="3" font-size="13">Bad</text></g>
+    <g transform="translate(110 546)"><rect class="lblbg" x="-34" y="-14" width="68" height="22" rx="11"/><text class="lbl" y="2">Küche</text></g>
+    <g transform="translate(430 540)"><rect class="lblbg" x="-64" y="-14" width="128" height="22" rx="11"/><text class="lbl" y="2">Wohnen / Essen</text></g>
+    <g transform="translate(-14 240) rotate(-90)"><rect x="-82" y="-14" width="164" height="24" rx="12" fill="#e5484d" stroke="#3a2a22" stroke-width="2.5"/><text class="lbl" y="3" fill="#ffffff" style="fill:#ffffff">TREPPENHAUS!</text></g>
+    <g transform="translate(504 748)"><rect x="-80" y="-14" width="160" height="22" rx="11" fill="#e5484d" stroke="#3a2a22" stroke-width="2.5"/><text class="lbl" y="2" style="fill:#ffffff">Balkon = draussen!</text></g>
+  </g>
+</svg>

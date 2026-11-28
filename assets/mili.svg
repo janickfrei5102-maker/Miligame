@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" width="400" height="480">
+  <!-- Mili, sitzend, Frontansicht, Comic-Stil -->
+  <defs>
+    <style>
+      .ol { stroke: #3a2a22; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+      .ln { fill: none; stroke: #3a2a22; stroke-width: 4; stroke-linecap: round; }
+      .str { fill: none; stroke: #a07a5f; stroke-width: 7; stroke-linecap: round; }
+      .wh { fill: none; stroke: #ffffff; stroke-width: 3; stroke-linecap: round; }
+      .whs { fill: none; stroke: #3a2a22; stroke-width: 5.5; stroke-linecap: round; opacity: .25; }
+    </style>
+    <clipPath id="tailClip">
+      <path d="M262 420 C330 420 372 392 366 340 C362 306 336 296 324 312 C340 330 342 372 300 386 C280 392 262 396 255 400 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Hintergrund-Kreis -->
+  <circle cx="200" cy="250" r="190" fill="#cfe6ef"/>
+
+  <!-- Schwanz: gestreift, dunkle Spitze -->
+  <g>
+    <path class="ol" fill="#c9a888" d="M262 420 C330 420 372 392 366 340 C362 306 336 296 324 312 C340 330 342 372 300 386 C280 392 262 396 255 400 Z"/>
+    <g clip-path="url(#tailClip)" fill="#8a6a55">
+      <rect x="282" y="370" width="10" height="60" transform="rotate(-20 287 400)"/>
+      <rect x="312" y="360" width="11" height="60" transform="rotate(-35 317 390)"/>
+      <rect x="335" y="340" width="12" height="40" transform="rotate(-60 341 360)"/>
+      <path fill="#2e2420" d="M318 300 C345 296 372 310 368 345 L350 345 C352 330 342 318 326 318 Z"/>
+    </g>
+    <path fill="none" class="ol" d="M262 420 C330 420 372 392 366 340 C362 306 336 296 324 312 C340 330 342 372 300 386 C280 392 262 396 255 400"/>
+  </g>
+
+  <!-- Körper -->
+  <path class="ol" fill="#f1d9bd" d="M200 210 C130 210 112 300 118 360 C122 410 150 432 200 432 C250 432 278 410 282 360 C288 300 270 210 200 210 Z"/>
+  <!-- Brust/Bauch hell -->
+  <path fill="#fbf0e2" d="M200 236 C160 240 150 300 158 350 C164 392 180 414 200 414 C220 414 236 392 242 350 C250 300 240 240 200 236 Z"/>
+  <!-- leichte Streifen an der Flanke -->
+  <path class="str" d="M128 318 C138 314 146 316 150 320" opacity=".55"/>
+  <path class="str" d="M272 318 C262 314 254 316 250 320" opacity=".55"/>
+
+  <!-- Vorderpfoten -->
+  <ellipse class="ol" cx="172" cy="426" rx="24" ry="15" fill="#f6e3cc"/>
+  <ellipse class="ol" cx="228" cy="426" rx="24" ry="15" fill="#f6e3cc"/>
+  <path class="ln" d="M166 420 L166 432 M178 420 L178 432 M222 420 L222 432 M234 420 L234 432" stroke-width="3"/>
+
+  <!-- Ohren -->
+  <path class="ol" fill="#e7c9a9" d="M110 140 L92 30 L178 92 Z"/>
+  <path class="ol" fill="#e7c9a9" d="M290 140 L308 30 L222 92 Z"/>
+  <path fill="#f2b7ae" d="M118 124 L106 56 L160 96 Z"/>
+  <path fill="#f2b7ae" d="M282 124 L294 56 L240 96 Z"/>
+  <!-- dunklere Ohrspitzen -->
+  <path fill="#9c7a64" d="M92 30 L99 72 L118 58 Z"/>
+  <path fill="#9c7a64" d="M308 30 L301 72 L282 58 Z"/>
+
+  <!-- Kopf -->
+  <ellipse class="ol" cx="200" cy="168" rx="112" ry="92" fill="#f1d9bd"/>
+  <!-- Schnauze hell -->
+  <ellipse cx="200" cy="212" rx="52" ry="34" fill="#fbf0e2"/>
+
+  <!-- Tabby-Streifen auf der Stirn -->
+  <path class="str" d="M200 84 L200 112"/>
+  <path class="str" d="M178 88 L184 114"/>
+  <path class="str" d="M222 88 L216 114"/>
+  <path class="str" d="M160 96 L170 118" opacity=".7"/>
+  <path class="str" d="M240 96 L230 118" opacity=".7"/>
+
+  <!-- Augen: gross, mintgrün, Blick nach oben -->
+  <g>
+    <ellipse class="ol" cx="152" cy="160" rx="33" ry="36" fill="#ffffff"/>
+    <ellipse class="ol" cx="248" cy="160" rx="33" ry="36" fill="#ffffff"/>
+    <circle cx="154" cy="152" r="24" fill="#b9e2c6"/>
+    <circle cx="246" cy="152" r="24" fill="#b9e2c6"/>
+    <circle cx="155" cy="146" r="13" fill="#2b2320"/>
+    <circle cx="245" cy="146" r="13" fill="#2b2320"/>
+    <circle cx="160" cy="140" r="5" fill="#ffffff"/>
+    <circle cx="250" cy="140" r="5" fill="#ffffff"/>
+    <!-- dunkle Lidstriche aussen -->
+    <path class="ln" d="M120 150 L106 142"/>
+    <path class="ln" d="M280 150 L294 142"/>
+  </g>
+
+  <!-- Nase und Mund -->
+  <path class="ol" fill="#e99b98" d="M188 196 L212 196 L200 210 Z" stroke-width="4"/>
+  <path class="ln" d="M200 210 L200 220 M200 220 C194 228 184 228 180 222 M200 220 C206 228 216 228 220 222"/>
+
+  <!-- Schnurrhaare (mit Schatten, damit Weiss sichtbar bleibt) -->
+  <g>
+    <path class="whs" d="M160 214 L60 196 M160 222 L56 226 M162 230 L66 254"/>
+    <path class="whs" d="M240 214 L340 196 M240 222 L344 226 M238 230 L334 254"/>
+    <path class="wh" d="M160 214 L60 196 M160 222 L56 226 M162 230 L66 254"/>
+    <path class="wh" d="M240 214 L340 196 M240 222 L344 226 M238 230 L334 254"/>
+  </g>
+</svg>

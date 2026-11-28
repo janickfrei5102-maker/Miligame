@@ -260,7 +260,7 @@ Die Tochter spielt meistens im Wohnzimmer und selten im Kinderzimmer.
 | Spielküche kochen | Spielküche im Wohnzimmer | Spielessen herunterwerfen, in die Spielküche klettern |
 | Im Wäschekorb spielen | pinker Wäschekorb | vorher selbst in den Korb kriechen |
 | Bilderbuch anschauen | Sofa | sich auf das Buch legen |
-| Frühstücken | Hochstuhl am Esstisch | Essen vom Tisch werfen |
+| Essen (mit der Mutter) | Hochstuhl am Esstisch | auf den Tisch springen, über den Tisch laufen, Essen und Becher herunterwerfen |
 | Plüschtiere und Deckenhöhle | Kinderzimmer (selten) | in die Höhle kriechen, Plüschtiere wegtragen |
 | Klavier klimpern | Klavierzimmer (selten) | auf die Tasten springen |
 | Schlafen | Kinderbett (Abend, Nacht) | ins Bett springen, über das Kind laufen |
@@ -269,6 +269,7 @@ Die Tochter spielt meistens im Wohnzimmer und selten im Kinderzimmer.
 
 | Tätigkeit | Ort | Störaktion von Mili |
 |---|---|---|
+| Essen (mit der Tochter) | Stuhl am Esstisch | auf den Schoss sitzen, auf den Tisch springen, über die Teller laufen, Sachen herunterwerfen |
 | Kochen | Herd in der Küche | sich an ihre Beine schmeissen, Sachen von der Arbeitsfläche werfen |
 | Abwaschen | Spülbecken | ins Spülbecken springen, Tassen herunterwerfen |
 | Wäsche falten | Sofa mit Wäschekorb | sich auf die gefaltete Wäsche legen, Socken stehlen |
@@ -280,6 +281,26 @@ Die Tochter spielt meistens im Wohnzimmer und selten im Kinderzimmer.
 | Im Bett lesen | Schlafzimmer (Abend) | auf das Buch legen, um den Kopf streichen |
 | Schlafen | Doppelbett (Nacht) | auf ihr herumspringen, sie aufwecken |
 | Laufen | überall | in den Weg stellen |
+
+### Wenn jemand sitzt
+
+Sitzt ein NPC, ist das immer eine Gelegenheit zum Nerven, egal ob auf dem Sofa, am Tisch, am Klavier oder am Schreibtisch. Mili soll das immer ausnutzen können:
+
+- **Auf den Schoss sitzen:** Mili springt auf den Schoss und bleibt dort, auch wenn der NPC sie wegschiebt.
+- **Penetrant anschmiegen:** Mili reibt sich an Beinen, Armen und Gesicht, köpfelt und schnurrt laut.
+- **Sich anschmeissen:** Mili wirft sich gegen Beine und Hände, so dass der NPC nicht weitermachen kann.
+- **Ins Blickfeld:** vor den Fernseher, aufs Buch, auf die Tastatur, auf die Klaviertasten.
+
+### Essen
+
+Essen ist eine gemeinsame Tätigkeit: Die Mutter sitzt auf einem Stuhl am Esstisch, die Tochter im Hochstuhl daneben. Die Stühle kommen dafür vom Tisch herunter, der Tisch ist mit Tellern und Bechern gedeckt. Essen gibt es am Morgen und am Tag.
+
+Beim Essen sitzen beide NPCs gleichzeitig, das ist die beste Gelegenheit der Runde:
+
+- auf den Tisch springen und darauf hin und her laufen
+- über die Teller laufen und vom Essen probieren
+- Becher, Besteck und Essen herunterwerfen
+- auf den Schoss der Mutter sitzen und von dort auf den Tisch steigen
 
 ### Katzenklo: Milis Geheimwaffe
 

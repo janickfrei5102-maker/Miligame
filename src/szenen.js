@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { stuhl } from './wohnung.js';
 
 // Startsituationen: Tageszeit, Taetigkeit der NPCs, Milis Startplatz.
 // Jede Runde wird zufaellig gewaehlt, muss aber stimmig sein
@@ -54,7 +55,7 @@ export const TOCHTER = [
   { id: 'bauen', name: 'baut einen Bauklötze-Turm', zeiten: ['tag'], gewicht: 2, platz: 'teppich', x: 5.55, z: 7.55, rot: 160, pose: 'knien', prop: 'bauturm' },
   { id: 'korb', name: 'spielt im Wäschekorb', zeiten: ['tag'], gewicht: 1, platz: 'waeschekorb', x: 6.55, z: 9.75, rot: 80, pose: 'sitzen', y: 0.12, prop: 'korbleer' },
   { id: 'buch', name: 'schaut ein Bilderbuch an', zeiten: ['tag'], gewicht: 2, platz: 'sofa-sued', x: 7.05, z: 8.55, rot: SOFA_ROT, pose: 'sitzen', y: 0.56, prop: 'buch' },
-  { id: 'fruehstueck', name: 'frühstückt im Hochstuhl', zeiten: ['morgen'], gewicht: 4, platz: 'hochstuhl', x: 4.0, z: 10.55, rot: 90, pose: 'sitzen', y: 0.49 },
+  { id: 'essen', name: 'isst im Hochstuhl', zeiten: ['morgen', 'tag'], gewicht: 2, platz: 'hochstuhl', x: 4.0, z: 10.55, rot: 90, pose: 'sitzen', y: 0.49, gemeinsam: 'essen' },
   { id: 'hoehle', name: 'spielt in der Deckenhöhle', zeiten: ['tag'], gewicht: 1, platz: 'kinderzimmer', x: 3.5, z: 3.55, rot: 180, pose: 'knien' },
   { id: 'klavier', name: 'klimpert auf dem Klavier', zeiten: ['tag'], gewicht: 0.5, platz: 'klavier', x: 0.95, z: 2.65, rot: 90, pose: 'stehen' },
   { id: 'schlafen', name: 'schläft', zeiten: ['abend', 'nacht'], gewicht: 1, platz: 'kinderbett', x: 5.15, z: 1.2, rot: 0, pose: 'liegen', y: 0.56, fuss: 0.62, decke: [0.8, 0.95] },
@@ -63,6 +64,7 @@ export const TOCHTER = [
 export const MUTTER = [
   { id: 'kochen', name: 'kocht', zeiten: ['morgen', 'tag', 'abend'], gewicht: 3, platz: 'herd', x: 0.45, z: 10.95, rot: 0, pose: 'stehen', lampen: ['kuechenlicht'] },
   { id: 'abwaschen', name: 'wäscht ab', zeiten: ['morgen', 'tag', 'abend'], gewicht: 2, platz: 'spuele', x: -0.4, z: 10.95, rot: 0, pose: 'stehen', lampen: ['kuechenlicht'] },
+  { id: 'essen', name: 'isst mit der Tochter', zeiten: ['morgen', 'tag'], gewicht: 0, platz: 'esstisch', x: 2.75, z: 10.25, rot: 0, pose: 'sitzen', y: 0.47, gemeinsam: 'essen' },
   { id: 'waesche', name: 'faltet Wäsche', zeiten: ['tag', 'abend'], gewicht: 2, platz: 'sofa-nord', x: 7.25, z: 7.45, rot: SOFA_ROT, pose: 'sitzen', y: 0.56, prop: 'waeschestapel' },
   { id: 'fernsehen', name: 'sieht fern', zeiten: ['abend'], gewicht: 4, platz: 'sofa-nord', x: 7.25, z: 7.45, rot: SOFA_ROT, pose: 'sitzen', y: 0.56, lampen: ['fernseher'], tv: true },
   { id: 'arbeiten', name: 'arbeitet am Schreibtisch', zeiten: ['tag'], gewicht: 2, platz: 'schreibtisch', x: 1.5, z: 3.0, rot: -90, pose: 'sitzen', y: 0.53 },
@@ -107,7 +109,10 @@ export function waehleSzene({ seed = Date.now(), zeit } = {}) {
   const r = zufall(seed);
   const zeitKey = zeit && ZEITEN[zeit] ? zeit : gewichtet(Object.entries(ZEITEN).map(([k, v]) => ({ k, gewicht: v.gewicht })), r).k;
   const tochter = gewichtet(TOCHTER.filter((t) => t.zeiten.includes(zeitKey)), r);
-  const mutter = gewichtet(MUTTER.filter((t) => t.zeiten.includes(zeitKey) && t.platz !== tochter.platz && !(tochter.platz === 'sofa-sued' && t.platz === 'sofa-nord' && t.id === 'waesche')), r);
+  // Gemeinsame Taetigkeiten (Essen) machen beide zusammen
+  const mutter = tochter.gemeinsam
+    ? MUTTER.find((t) => t.gemeinsam === tochter.gemeinsam)
+    : gewichtet(MUTTER.filter((t) => !t.gemeinsam && t.zeiten.includes(zeitKey) && t.platz !== tochter.platz && !(tochter.platz === 'sofa-sued' && t.platz === 'sofa-nord' && t.id === 'waesche')), r);
   const belegt = new Set([tochter.platz, mutter.platz]);
   const freie = MILI_PLAETZE.filter((p) => !belegt.has(p.platz) && !(p.platz === 'teppich-mili' && ['malen', 'bauen'].includes(tochter.id)));
   const mili = freie[Math.floor(r() * freie.length)];
@@ -260,6 +265,31 @@ export function wendeSzeneAn(szene, { scene, wohnung, hemi, sonne, npcs, mili })
       const korb = wohnung.getObjectByName('waeschekorb');
       if (korb) korb.children.slice(1).forEach((c) => (c.visible = false));
     }
+  }
+
+  // Beim Essen: Stuehle vom Tisch, Stuhl fuer die Mutter, Teller und Becher
+  if (szene.mutter.gemeinsam === 'essen') {
+    const tisch = wohnung.getObjectByName('esstisch');
+    tisch?.traverse((o) => { if (o.name === 'stuhlOben') o.visible = false; });
+    const st = stuhl(false);
+    st.position.set(2.75, 0, 10.4);
+    extra.add(st);
+    const gedeck = (x, z, farbe) => {
+      const teller = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.02, 24), m('#fbfaf6', { roughness: 0.3 }));
+      teller.position.set(x, 0.77, z);
+      teller.castShadow = true;
+      extra.add(teller);
+      const essen = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), m(farbe));
+      essen.scale.y = 0.4;
+      essen.position.set(x, 0.79, z);
+      extra.add(essen);
+      const becher = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.09, 16), m('#cfe8f2', { transparent: true, opacity: 0.7, roughness: 0.1 }));
+      becher.position.set(x + 0.16, 0.81, z - 0.05);
+      becher.castShadow = true;
+      extra.add(becher);
+    };
+    gedeck(2.75, 10.72, '#f2c46d');
+    gedeck(3.5, 10.85, '#e8836b');
   }
 
   // Fernseher an oder aus

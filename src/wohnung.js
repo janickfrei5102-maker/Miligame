@@ -422,7 +422,7 @@ function futterstelle() {
   return g;
 }
 
-function stuhl(upsideDown = false) {
+export function stuhl(upsideDown = false) {
   const g = new THREE.Group();
   at(g, box(0.42, 0.05, 0.42, mat('#5c5a58', { roughness: 1 }), 0.02), 0, 0.44, 0, 0.05);
   for (const [x, z] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) at(g, box(0.035, 0.44, 0.035, M.oak(), 0.008), x, 0, z, 0.44);
@@ -444,6 +444,7 @@ function esstisch() {
   // Stuehle hochgestellt
   for (const [x, z] of [[-0.35, -0.2], [0.35, -0.2], [-0.35, 0.2], [0.35, 0.2]]) {
     const s = stuhl(true);
+    s.name = 'stuhlOben';
     s.position.set(x, 0.76, z);
     s.rotation.y = z < 0 ? 0 : Math.PI;
     g.add(s);
@@ -1164,7 +1165,9 @@ export function buildWohnung() {
   korb.name = 'waeschekorb';
   add(korb, 6.55, 9.75, -15);
   add(futterstelle(), 6.3, 10.12);
-  add(esstisch(), 2.95, 10.95);
+  const tisch = esstisch();
+  tisch.name = 'esstisch';
+  add(tisch, 2.95, 10.95);
   add(hochstuhl(), 4.0, 10.55, 90);
   add(haengeOrchidee(), 2.05, 11.75);
   add(haengeOrchidee(), 3.9, 11.7);

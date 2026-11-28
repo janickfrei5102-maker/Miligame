@@ -156,6 +156,44 @@ Diese Figuren werden vom Spiel gesteuert. Mili kann nicht mit ihnen tauschen.
 - Eine zweite Katze: braun getigert, kräftiger als Mili. Ob sie mitspielt, ist offen.
 - Der Saugroboter.
 
+## Spielmechanik
+
+### Ziel
+
+Man spielt immer Mili. Mili will die Mutter und die Tochter so stark nerven, dass sie ausrasten. Ihr Mittel ist Aufdringlichkeit: Sie stört die beiden bei allem, was sie gerade tun.
+
+Jeder NPC hat einen Nervpegel. Jede Störung füllt ihn. Ist er voll, rastet der NPC aus.
+
+### Steuerung
+
+| Eingabe | Wirkung |
+|---|---|
+| Bewegen | Mili läuft durch die Wohnung (auf dem Handy per Touch) |
+| Sprungtaste | Mili springt auf Möbel, Arbeitsflächen, Betten und Regale |
+| Aktionstaste | Mili führt die Störaktion aus, die gerade passt |
+
+Die Aktionstaste hat keine feste Bedeutung. Was sie auslöst, hängt davon ab, wo Mili steht und was der NPC in der Nähe gerade tut.
+
+### Aktionen, die immer gehen
+
+- **In den Weg stellen:** Will ein NPC irgendwohin laufen, setzt sich Mili genau in seinen Weg.
+- **Sachen herunterwerfen:** Überall in der Wohnung stehen Gegenstände, die Mili von Tischen, Regalen und Arbeitsflächen schubsen kann. Beispiele aus der Wohnung: Tassen, Wasserkocher und Brotkasten in der Küche, Uhr auf dem Sideboard, Flasche und Gläser auf dem Esstisch, Stifte auf dem Schreibtisch, Orchideen auf dem Klavier, Badesachen auf der Ablage im Bad.
+
+### Tätigkeiten und Störaktionen
+
+| NPC | Tätigkeit | Ort | Störaktion von Mili |
+|---|---|---|---|
+| Mutter | kochen | Küche | sich an ihre Beine schmeissen, Sachen von der Arbeitsfläche werfen |
+| Mutter | schlafen | Schlafzimmer | ins Bett springen und sie aufwecken |
+| Mutter | laufen | überall | in den Weg stellen |
+| Tochter | spielen | Kinderzimmer, Spielküche | beim Spielen stören, Spielsachen herunterwerfen |
+| Tochter | spielen gehen | Korb, Spielplatz im Zimmer | vorher in den Korb kriechen oder sich genau dort hinlegen, wo sie spielen will |
+| Tochter | malen | Lernturm, Esstisch | sich auf das Blatt legen, Stifte herunterwerfen |
+| Tochter | schlafen | Kinderbett | ins Bett springen und sie aufwecken |
+| Tochter | laufen | überall | in den Weg stellen |
+
+Die Tochter reagiert besonders stark, wenn Mili vor ihr den Platz besetzt, an dem sie spielen will, zum Beispiel einen Korb.
+
 ## Stil
 
 - Grafik: 3D im Stil von Nintendo-Spielen wie Animal Crossing. Abgerundete Formen, weiches Licht, weiche Schatten, leicht realistisch und warm. Kein flacher Comic.
@@ -175,8 +213,7 @@ Diese Figuren werden vom Spiel gesteuert. Mili kann nicht mit ihnen tauschen.
 
 Diese Fragen sind noch nicht festgelegt:
 
-- Spielziel: Was muss Mili erreichen, und wann ist eine Runde gewonnen oder verloren?
-- Spielmechanik: Wie steuert man Mili, und was tut sie in der Wohnung?
-- Bedrohung: Wer oder was versucht, Mili nach draussen zu bringen?
+- Was passiert, wenn ein NPC ausrastet? Endet dann die Runde, gibt es Punkte, oder wird Mili zur Strafe auf den Balkon gesetzt?
+- Gibt es ein Zeitlimit pro Runde?
+- Welche Rolle spielt Milis Abneigung gegen draussen in der Mechanik?
 - Spielt die zweite Katze mit, und wenn ja, wie heisst sie?
-- Perspektive: Draufsicht auf den Grundriss oder Seitenansicht einzelner Räume.

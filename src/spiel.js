@@ -16,6 +16,7 @@ const W = {
   uhrTempo: 1 / 60, // 1 s Spielzeit = 1 Minute auf der Uhr
   kloRate: 100 / 150, // Kotdrang voll nach 2.5 Minuten
   energieVerlust: 2.5,
+  furzPause: 8, // Sekunden bis zum naechsten Furz
   energieRuhezeit: 3,
   nervAbbau: 1.5,
   nervRuhezeit: 5,
@@ -51,7 +52,7 @@ const KLAVIERZIMMER_TUER = [[1.45, 4.12], [2.3, 4.12], [2.3, 4.3], [1.45, 4.3]];
 const EINGANG = { x: 0.35, z: 4.9 };
 
 // Stoerungen, bei denen Mama schimpft bzw. das Kind jammert (nicht beim blossen Miauen)
-const GEZIELT = new Set(['schoss', 'trampeln', 'anschmeissen', 'turm', 'blick']);
+const GEZIELT = new Set(['schoss', 'trampeln', 'anschmeissen', 'turm', 'blick', 'furz']);
 
 const SITZ_ZUSTAENDE = new Set(['sitzen', 'essen', 'waesche', 'fernsehen', 'buch', 'arbeiten', 'klavier']);
 
@@ -216,10 +217,15 @@ export class Spiel {
     if (m.klo >= 100) {
       if (m.kloAlarm === 0) this.hud.melde('Mili muss dringend aufs Klo!', 3);
       m.kloAlarm += dt;
-      if (m.kloAlarm > 12 && ['frei', 'kiste', 'schlafen', 'starren', 'schoss', 'versteck', 'erschoepft'].includes(m.zustand)) {
-        this.kacken(false);
+      // Mili kackt nur ins Katzenklo. Haelt sie es zu lange aus, pupst sie unfreiwillig.
+      if (m.kloAlarm > 8) {
+        m.kloAlarm = 0.01;
+        this.furz(true);
       }
     }
+    m.furzCd = Math.max(0, (m.furzCd ?? 0) - dt);
+    this.eingabe.setzeFurz?.(1 - m.furzCd / W.furzPause);
+    if (ein.furz) this.furz(false);
 
     // ---- Zustaende mit festem Platz
     if (m.zustand === 'getragen' || m.zustand === 'raus') return;
@@ -522,6 +528,19 @@ export class Spiel {
     this.m.animTimer = dauer;
   }
 
+  // Furz: kleine Stinkwolke, die von selbst verfliegt
+  furz(unfreiwillig) {
+    const m = this.m;
+    if (!unfreiwillig && m.furzCd > 0) return;
+    if (['getragen', 'raus'].includes(m.zustand)) return;
+    if (!unfreiwillig) m.furzCd = W.furzPause;
+    const hinten = new THREE.Vector3(-Math.sin(m.yaw), 0, -Math.cos(m.yaw)).multiplyScalar(0.25);
+    this.neuerStink(m.pos.x + hinten.x, m.pos.z + hinten.z, unfreiwillig ? 0.8 : 0.65, 'furz');
+    this.audio?.furz?.() ?? this.audio?.kacken?.();
+    this.fx?.blase?.(this.mili, 'Pfff!', 0.6, 0.9);
+    this.gewinn(5, unfreiwillig ? 'Mili hält es kaum noch aus!' : null);
+  }
+
   kacken(aufKlo) {
     const m = this.m;
     if (m.zustand === 'versteck') this.mili.visible = true;
@@ -729,23 +748,39 @@ export class Spiel {
   // ================================================================ Gestank
   neuerStink(x, z, staerke, art, haufen) {
     const handle = this.fx?.stinkwolke?.(new THREE.Vector3(x, 0.3, z), staerke);
-    this.stinker.push({ x, z, staerke, art, handle, haufen, alter: 0, putzer: false });
+    this.stinker.push({ x, z, staerke, art, handle, haufen, alter: 0, putzer: false, getroffen: new Set(), start: staerke });
   }
 
   stinkUpdate(dt) {
     const M = this.n.mutter;
-    for (const s of this.stinker) {
+    for (const s of [...this.stinker]) {
       s.alter += dt;
+      // Ein Furz verfliegt nach etwa 12 Sekunden von selbst
+      if (s.art === 'furz') {
+        s.staerke = s.start * Math.max(0, 1 - Math.max(0, s.alter - 8) / 5);
+        if (s.handle) s.handle.staerke = s.staerke;
+        if (s.alter > 13) {
+          s.handle?.stop?.();
+          this.stinker = this.stinker.filter((x) => x !== s);
+          continue;
+        }
+      }
       const r = 1.6 + s.staerke;
       for (const N of Object.values(this.n)) {
         const d = d2(s.x, s.z, N.huelle.position.x, N.huelle.position.z);
         if (d < r && this.istWach(N)) {
           this.nerv(N, (N.key === 'mutter' ? 3 : 1.5) * s.staerke * dt);
+          if (s.art === 'furz') this.gewinn(2 * dt);
           N.ekel = 0.5;
+          if (s.art === 'furz' && !s.getroffen.has(N)) {
+            s.getroffen.add(N);
+            this.stoere(N, 6, 'furz');
+            this.fx?.blase?.(N.modell, 'Bäh!', N.hoehe + 0.25, 1.2);
+          }
         }
       }
-      // Mutter geht putzen
-      if (!s.putzer && this.istWach(M) && M.modus === 'taetigkeit' && !this.vorbei) {
+      // Mutter geht putzen (einen Furz muss man nicht putzen)
+      if (s.art !== 'furz' && !s.putzer && this.istWach(M) && M.modus === 'taetigkeit' && !this.vorbei) {
         const d = d2(s.x, s.z, M.huelle.position.x, M.huelle.position.z);
         if (s.alter > 6 || d < r + 1) {
           s.putzer = true;

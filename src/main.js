@@ -154,9 +154,10 @@ const HILFE = `
   <ul>
     <li><b>Links wischen:</b> laufen (weit wischen = rennen)</li>
     <li><b>Sprung:</b> auf Sofa, Tisch, Betten, Kratzbaum</li>
-    <li><b>Aktion:</b> je nach Ort runterwerfen, auf den Schoss, anschmeissen, in Kisten sitzen, kacken …</li>
+    <li><b>Aktion:</b> je nach Ort runterwerfen, auf den Schoss, anschmeissen, in Kisten sitzen, aufs Katzenklo …</li>
+    <li><b>💨 Furz:</b> stinkt alle in der Nähe voll</li>
   </ul>
-  <p class="klein">Tastatur: WASD/Pfeile, Leertaste, E, Shift zum Rennen</p>`;
+  <p class="klein">Tastatur: WASD/Pfeile, Leertaste, E, F für Furz, Shift zum Rennen</p>`;
 
 function starte() {
   audio.unlock?.();

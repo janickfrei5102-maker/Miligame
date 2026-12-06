@@ -170,7 +170,7 @@ Die Tochter darf ausrasten. Ein Wutanfall des Kindes bringt viele Punkte. Die Mu
 | Energie | Mili | Nerven, Ruheplätze (siehe unten) | Zeit ohne Nerven und ohne Ruhen | Punkte zählen doppelt (ab 60 %) |
 | Nervpegel | Tochter | Störungen | sinkt langsam, wenn Mili sie in Ruhe lässt | Wutanfall: Kind schreit und weint, viele Punkte, Nervpegel der Mutter steigt stark |
 | Nervpegel | Mutter | Störungen, Gestank, Wutanfälle des Kindes | sinkt langsam, wenn Mili sie in Ruhe lässt | Rauswurf, Runde verloren |
-| Kotdrang | Mili | Zeit | Gang aufs Katzenklo | Mili muss sofort aufs Klo (siehe Katzenklo) |
+| Kotdrang | Mili | Zeit | Gang aufs Katzenklo | Mili muss aufs Klo und pupst, bis sie dort war |
 
 ### Energie
 
@@ -307,6 +307,10 @@ Beim Essen sitzen beide NPCs gleichzeitig, das ist die beste Gelegenheit der Run
 - Becher, Besteck und Essen herunterwerfen
 - auf den Schoss der Mutter sitzen und von dort auf den Tisch steigen
 
+### Furz
+
+Mili kann jederzeit furzen (Knopf 💨 Furz, Taste F). Hinter ihr entsteht eine kleine grüne Stinkwolke, die nach etwa zwölf Sekunden verfliegt. Wer in die Wolke gerät, ekelt sich: Der Nervpegel steigt, Mama schimpft, das Kind jammert. Putzen muss Mama einen Furz nicht. Nach jedem Furz braucht Mili acht Sekunden, bis der nächste bereit ist; der Knopf füllt sich dabei wieder grün.
+
 ### Wenn das Kind weint
 
 Weint das Kind, weil Mili es geweckt hat oder weil es einen Wutanfall hat, lässt Mama alles stehen und eilt zu ihm. Nachts steht sie dafür sogar auf. Sie kniet sich zum Kind und tröstet es, bis es sich beruhigt. Danach schläft das Kind wieder ein oder spielt weiter, und Mama geht zurück zu dem, was sie vorher gemacht hat. Ist Mama gerade mit Mili beschäftigt, zum Beispiel beim Jagen, kommt sie, sobald sie frei ist. Das Weinen nervt Mama zusätzlich.
@@ -322,7 +326,7 @@ Mili muss regelmässig aufs Katzenklo im Klavierzimmer. Ein Kotdrang-Balken fül
 - Nach dem Geschäft stinkt es extrem. Eine sichtbare grüne Gestankwolke breitet sich vom Klavierzimmer in die Wohnung aus.
 - Die Mutter hasst den Gestank. Ihr Nervpegel steigt, solange die Wolke in ihrem Raum ist.
 - Sie muss ihre Tätigkeit unterbrechen, ins Klavierzimmer gehen und das Katzenklo putzen. Währenddessen kann Mili sie weiter stören, zum Beispiel Streu herausscharren oder gleich wieder ins frische Klo springen.
-- Schafft Mili es nicht rechtzeitig zum Klo, passiert das Geschäft dort, wo sie gerade ist. Das stinkt noch mehr und nervt die Mutter stärker. Der Gestank ist damit Strafe und Waffe zugleich.
+- Mili kackt nur ins Katzenklo, nie woanders. Hält sie es zu lange aus, pupst sie alle paar Sekunden unfreiwillig, bis sie endlich auf dem Klo war.
 
 ## Stil
 

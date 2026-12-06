@@ -33,7 +33,8 @@ Dann http://localhost:8000 öffnen.
 |---|---|---|
 | links wischen | WASD / Pfeile, Shift = rennen | laufen |
 | Sprung | Leertaste | springen |
-| Aktion | E oder Enter | je nach Ort: runterwerfen, Schoss, anschmeissen, in Kiste, kacken … |
+| 💨 Furz | F | Stinkwolke, alle 8 Sekunden |
+| Aktion | E oder Enter | je nach Ort: runterwerfen, Schoss, anschmeissen, in Kiste, aufs Katzenklo … |
 | 🔍 | | Übersicht der ganzen Wohnung |
 
 ## Adressparameter zum Testen

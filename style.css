@@ -78,7 +78,7 @@ html, body {
 }
 .tasten {
   position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: auto auto; grid-template-areas: 'aktion sprung'; gap: 12px; align-items: end;
+  display: grid; grid-template-columns: auto auto; grid-template-areas: '. furz' 'aktion sprung'; gap: 12px; align-items: end;
 }
 .taste {
   border: 3px solid var(--rand); border-radius: 50%; box-shadow: var(--schatten); font-family: inherit; font-weight: 700;
@@ -88,6 +88,11 @@ html, body {
 .taste span { line-height: 1.05; }
 .taste.gedrueckt { transform: translateY(3px); box-shadow: 0 1px 0 rgba(58, 42, 34, 0.35); }
 .taste-sprung { grid-area: sprung; width: 86px; height: 86px; background: #9fd4ec; font-size: 16px; }
+.taste-furz {
+  grid-area: furz; justify-self: center; width: 64px; height: 64px; font-size: 13px;
+  background: conic-gradient(#a8d672 var(--ladung, 100%), #e6e1d6 0); opacity: 0.75;
+}
+.taste-furz.bereit { opacity: 1; background: #a8d672; }
 .taste-aktion { grid-area: aktion; width: 98px; height: 98px; background: var(--gelb); font-size: 15px; margin-bottom: 26px; }
 
 /* ---------------- Overlay */

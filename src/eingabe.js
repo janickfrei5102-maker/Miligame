@@ -72,8 +72,9 @@ export function erzeugeEingabe(root) {
   const tasten = document.createElement('div');
   tasten.className = 'tasten';
   const aktionBtn = taste('aktion', 'Miau');
+  const furzBtn = taste('furz', '💨<br>Furz');
   const sprungBtn = taste('sprung', 'Sprung');
-  tasten.append(aktionBtn, sprungBtn);
+  tasten.append(furzBtn, aktionBtn, sprungBtn);
   root.appendChild(tasten);
 
   function taste(art, text) {
@@ -84,6 +85,7 @@ export function erzeugeEingabe(root) {
       e.preventDefault();
       b.classList.add('gedrueckt');
       if (art === 'sprung') zustand.sprung = true;
+      if (art === 'furz') zustand.furz = true;
       if (art === 'aktion') {
         zustand.aktion = true;
         zustand.aktionGehalten = true;
@@ -115,6 +117,7 @@ export function erzeugeEingabe(root) {
     if (e.repeat) return;
     gedrueckt.add(e.code);
     if (e.code === 'Space') zustand.sprung = true;
+    if (e.code === 'KeyF') zustand.furz = true;
     if (['KeyE', 'Enter', 'KeyJ'].includes(e.code)) {
       zustand.aktion = true;
       zustand.aktionGehalten = true;
@@ -135,13 +138,19 @@ export function erzeugeEingabe(root) {
     zustand,
     // Einmal-Ereignisse abholen
     hole() {
-      const r = { sprung: zustand.sprung, aktion: zustand.aktion };
-      zustand.sprung = zustand.aktion = false;
+      const r = { sprung: zustand.sprung, aktion: zustand.aktion, furz: zustand.furz };
+      zustand.sprung = zustand.aktion = zustand.furz = false;
       return r;
     },
     setzeAktion(text) {
       const s = aktionBtn.querySelector('span');
       if (s.textContent !== text) s.textContent = text;
+    },
+    // Fuellstand 0..1: wie weit der naechste Furz bereit ist
+    setzeFurz(anteil) {
+      const bereit = anteil >= 1;
+      furzBtn.classList.toggle('bereit', bereit);
+      furzBtn.style.setProperty('--ladung', `${Math.round(anteil * 100)}%`);
     },
     sichtbar(an) {
       zone.style.display = tasten.style.display = an ? '' : 'none';

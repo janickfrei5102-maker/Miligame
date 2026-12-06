@@ -214,7 +214,7 @@ Der Nervpegel der Mutter hat Stufen, die man ihr ansieht:
 |---|---|
 | entspannt | macht ihre Tätigkeit, schiebt Mili höchstens sanft weg |
 | genervt | schimpft, seufzt laut, scheucht Mili vom Tisch |
-| wütend | unterbricht ihre Tätigkeit und jagt Mili. Erwischt sie Mili, sperrt sie sie ins Klavierzimmer und schliesst die Tür. Mili muss sich verstecken: im Katzenhaus unter der Haifischhöhle oder in der Höhle am Kratzbaum. |
+| wütend | unterbricht ihre Tätigkeit und jagt Mili. Erwischt sie Mili, trägt sie sie zu ihrem Katzenhaus und setzt sie dort ab ("Ab ins Körbchen!"). Danach ist Mama etwas ruhiger. Entkommen kann Mili, wenn sie sich versteckt: im Katzenhaus unter der Haifischhöhle oder in der Höhle am Kratzbaum. |
 | rastet aus | packt Mili und wirft sie hinaus ins Treppenhaus oder auf den Balkon. Mili hasst draussen. Runde verloren. |
 
 Der Rauswurf ist der Moment, in dem Milis Abneigung gegen draussen zählt. Die Kamera zeigt Mili entsetzt vor der geschlossenen Tür.
@@ -313,7 +313,7 @@ Mili kann jederzeit furzen (Knopf 💨 Furz, Taste F). Hinter ihr entsteht eine 
 
 ### Wenn das Kind weint
 
-Weint das Kind, weil Mili es geweckt hat oder weil es einen Wutanfall hat, lässt Mama alles stehen und eilt zu ihm. Nachts steht sie dafür sogar auf. Sie kniet sich zum Kind und tröstet es, bis es sich beruhigt. Danach schläft das Kind wieder ein oder spielt weiter, und Mama geht zurück zu dem, was sie vorher gemacht hat. Ist Mama gerade mit Mili beschäftigt, zum Beispiel beim Jagen, kommt sie, sobald sie frei ist. Das Weinen nervt Mama zusätzlich.
+Weint das Kind, weil Mili es geweckt hat oder weil es einen Wutanfall hat, hört man sofort sein Weinen, ohne Pause, bis Mama es getröstet hat. Für einen Wutanfall legt es sich an eine freie Stelle auf den Boden. Mama lässt alles stehen und eilt zu ihm. Nachts steht sie dafür sogar auf. Sie kniet sich zum Kind und tröstet es, bis es sich beruhigt. Danach schläft das Kind wieder ein oder spielt weiter, und Mama geht zurück zu dem, was sie vorher gemacht hat. Ist Mama gerade mit Mili beschäftigt, zum Beispiel beim Jagen, kommt sie, sobald sie frei ist. Das Weinen nervt Mama zusätzlich.
 
 ### Echte Stimmen
 

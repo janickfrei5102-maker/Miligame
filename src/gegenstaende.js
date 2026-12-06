@@ -127,7 +127,7 @@ const LISTE = [
   ['Teller', 'teller', -0.95, 11.55, 20, 'mutter'],
   ['Tasse', 'tasse', -0.3, 9.4, 15, 'mutter'],
   ['Vase', 'vase', 5.55, 6.45, 25, 'mutter'],
-  ['Fernbedienung', 'fernbedienung', 6.35, 7.95, 10, 'mutter'],
+  ['Fernbedienung', 'fernbedienung', 5.45, 7.6, 10, 'mutter'],
   ['Wasserglas', 'glas', 3.3, 11.45, 15, 'mutter'],
   ['Bilderbuch', 'buch', 2.9, 11.5, 10, 'tochter'],
   ['Stiftebecher', 'stiftebecher', 2.1, 3.4, 15, 'mutter'],

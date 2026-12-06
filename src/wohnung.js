@@ -1175,7 +1175,7 @@ export function buildWohnung() {
   // --- Wohnen / Essen
   add(teppich(2.0, 2.7), 6.25, 8.15, ANG_OST);
   add(sofa(), 7.35, 8.0, ANG_OST + 90);
-  add(salontisch(), 6.2, 8.0, ANG_OST + 90);
+  add(salontisch(), 5.3, 7.75, ANG_OST + 90);
   add(stehlampe(), 7.85, 6.85);
   add(sideboard(), 5.75, 6.62, ANG_Z3);
   add(pflanze(1.1), 6.85, 6.85);

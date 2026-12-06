@@ -159,12 +159,44 @@ export function createAudio(opts = {}) {
 
   // Aufnahme einer Person abspielen. Gibt null zurueck, wenn keine Aufnahme da ist
   // oder dieselbe Person gerade noch spricht (dann soll der Aufrufer nichts anderes abspielen).
+  let aktuelleStimme = null;
+  let weinSchleife = null;
   function stimme(art) {
     if (!bereit()) return null;
-    if (ctx.currentTime < stimmeBis) return { laeuft: true };
+    if (weinSchleife || ctx.currentTime < stimmeBis) return { laeuft: true };
     const a = spieleAufnahme(art);
-    if (a) stimmeBis = ctx.currentTime + a.dauer + 1.5;
+    if (a) {
+      stimmeBis = ctx.currentTime + a.dauer + 1.5;
+      aktuelleStimme = a;
+    }
     return a;
+  }
+
+  // Das Kind weint: sofort und ohne Pause, bis weinen(false). Unterbricht andere Stimmen.
+  function weinen(an) {
+    if (!an) {
+      if (weinSchleife) {
+        weinSchleife.stop();
+        weinSchleife = null;
+        if (ctx) stimmeBis = ctx.currentTime + 0.5;
+      }
+      return false;
+    }
+    if (!bereit()) return false;
+    if (weinSchleife) return true;
+    const buf = puffer['stimmen/kind-weint-1'];
+    if (!buf) return false;
+    aktuelleStimme?.stop?.();
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const g = ctx.createGain();
+    g.gain.value = 1.2;
+    src.connect(g);
+    g.connect(sfx);
+    src.start(jetzt());
+    weinSchleife = { stop: () => { try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.08); src.stop(ctx.currentTime + 0.4); } catch (e) { /* schon aus */ } } };
+    return true;
   }
 
   function miau(art = 'normal') {
@@ -543,7 +575,7 @@ export function createAudio(opts = {}) {
 
   return {
     unlock,
-    miau: sicher(miau), stimme: sicher(stimme), schnurren: sicher(schnurren), krach: sicher(krach), plopp: sicher(plopp),
+    miau: sicher(miau), stimme: sicher(stimme), weinen: sicher(weinen), schnurren: sicher(schnurren), krach: sicher(krach), plopp: sicher(plopp),
     sprung: sicher(sprung), kreischen: sicher(kreischen), kichern: sicher(kichern),
     schimpfen: sicher(schimpfen), seufzen: sicher(seufzen), ausraster: sicher(ausraster),
     kacken: sicher(kacken), stinkt: sicher(stinkt), punkte: sicher(punkte), verloren: sicher(verloren),

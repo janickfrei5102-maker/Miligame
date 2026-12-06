@@ -147,7 +147,7 @@ const RASTER = { x0: -1.8, z0: -0.4, schritt: 0.15, nx: 76, nz: 88 };
 function baueRaster(collider) {
   const { x0, z0, schritt, nx, nz } = RASTER;
   const frei = new Uint8Array(nx * nz);
-  const radius = 0.1;
+  const radius = 0.15;
   for (let iz = 0; iz < nz; iz++) {
     for (let ix = 0; ix < nx; ix++) {
       const x = x0 + ix * schritt;

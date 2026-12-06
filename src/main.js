@@ -78,7 +78,6 @@ function neueRunde() {
     spiel.extra.removeFromParent();
     spiel.gegenGruppe?.removeFromParent();
     for (const l of spiel.lichter.values()) l.removeFromParent();
-    if (spiel.tuerCollider) kollision.dynamisch.delete(spiel.tuerCollider);
     for (const N of Object.values(spiel.n)) {
       N.aufraeumen?.();
       if (N.collider) kollision.dynamisch.delete(N.collider);

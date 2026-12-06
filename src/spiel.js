@@ -48,7 +48,6 @@ const MUTTER_VERBOTEN = [
   { poly: [[-1.5, 11.3], [1.05, 11.3], [1.05, 12.0], [-1.5, 12.0]], yMin: 0.6, text: 'Arbeitsfläche' },
   { poly: [[-0.9, 9.1], [0.5, 9.1], [0.5, 9.75], [-0.9, 9.75]], yMin: 0.6, text: 'Arbeitsfläche' },
 ];
-const KLAVIERZIMMER_TUER = [[1.45, 4.12], [2.3, 4.12], [2.3, 4.3], [1.45, 4.3]];
 const EINGANG = { x: 0.35, z: 4.9 };
 
 // Stoerungen, bei denen Mama schimpft bzw. das Kind jammert (nicht beim blossen Miauen)
@@ -75,10 +74,8 @@ export class Spiel {
     this.vorbei = false;
     this.stinker = [];
     this.lichter = new Map();
-    this.tuerZu = 0;
     this.kameraZoom = 1;
     this.kameraZiel = new THREE.Vector3();
-    this.tuerMesh = this.baueTuer();
 
     // ---- Mili
     const s = ctx.szene.mili;
@@ -700,11 +697,12 @@ export class Spiel {
     if (T.nerv >= 100 && T.modus !== 'wutanfall' && !T.weint) this.wutanfall(T);
     // Weinendes Kind: Mama kommt, sobald sie frei ist. Das Weinen ist immer wieder zu hoeren.
     if (T.weint && !T.troester) this.mamaKommt(T);
-    if (T.weint) {
+    if (T.weint && !T.weintHoerbar) {
+      // Ersatz ohne Aufnahme: kuenstliches Weinen in Abstaenden
       T.weinTakt -= dt;
       if (T.weinTakt <= 0) {
         T.weinTakt = 4;
-        if (!this.audio?.stimme?.('kindWeint')) this.audio?.kreischen?.(1);
+        this.audio?.kreischen?.(1);
       }
     }
   }
@@ -891,7 +889,20 @@ export class Spiel {
     this.aufraeumen(N);
     N.t = t;
     N.turmUm = false;
-    this.geheZu(N, t.x, t.z, { danach: () => this.einnehmen(N, t) });
+    const [zx, zz] = this.zugang(t);
+    this.geheZu(N, zx, zz, { danach: () => this.einnehmen(N, t) });
+  }
+
+  // Von wo ein NPC an seinen Platz tritt: bei Sitz-, Knie- und Liegeplaetzen ein Stueck davor,
+  // damit er nicht quer durch Sofa, Bett oder Tisch zum Platz gleitet.
+  zugang(t) {
+    if (t.zugang) return t.zugang;
+    // Abstand entlang der Blickrichtung: Sitzende kommen von vorne, Liegende vom Fussende,
+    // Kniende von hinten (vor ihnen steht der Tisch oder das Spielzeug)
+    const abstand = { sitzen: 0.85, liegen: 1.5, knien: -0.6, rutschauto: -0.6 }[t.pose];
+    if (!abstand) return [t.x, t.z];
+    const r = THREE.MathUtils.degToRad(t.rot);
+    return [t.x - Math.sin(r) * abstand, t.z + Math.cos(r) * abstand];
   }
 
   aufraeumen(N) {
@@ -926,7 +937,7 @@ export class Spiel {
     this.lichtAktualisieren();
   }
 
-  geheZu(N, x, z, { danach = null, rennen = false, modus = 'gehen' } = {}) {
+  geheZu(N, x, z, { danach = null, rennen = false, modus = 'gehen', exakt = true } = {}) {
     if (N.modus === 'taetigkeit' && N.aufraeumen) this.aufraeumen(N);
     const p = N.huelle.position;
     const mp = this.m.pos;
@@ -943,7 +954,8 @@ export class Spiel {
       if (danach) danach();
       return;
     }
-    weg.push([x, z]);
+    // Ziel in einem Moebel (z.B. Sofa-Sitz) nur anlaufen, wenn ausdruecklich gewuenscht
+    if (exakt) weg.push([x, z]);
     N.weg = weg;
   }
 
@@ -962,7 +974,7 @@ export class Spiel {
     const d = Math.hypot(dx, dz);
     // Mili im Weg?
     const m = this.m;
-    if (m.zustand !== 'getragen' && m.zustand !== 'versteck' && m.pos.y < 0.35 && N.modus !== 'jagen' && N.modus !== 'rauswurf') {
+    if (m.zustand !== 'getragen' && m.zustand !== 'versteck' && m.pos.y < 0.35 && !['jagen', 'rauswurf', 'troesten'].includes(N.modus)) {
       const mx = m.pos.x - p.x;
       const mz = m.pos.z - p.z;
       const md = Math.hypot(mx, mz);
@@ -1044,10 +1056,43 @@ export class Spiel {
     this.aufraeumen(T);
     T.modus = 'wutanfall';
     T.weg = null;
+    this.legeFreiHin(T);
     this.weinen(T);
     this.hud.melde('WUTANFALL!', 2.5);
     this.gewinn(150, null, T.huelle.position);
     this.nerv(this.n.mutter, 20);
+  }
+
+  // Das Kind legt sich fuer den Wutanfall auf den Boden: einen Platz suchen, an dem es
+  // mit dem ganzen Koerper (ca. 0.9 m) frei liegt und nicht in einem Moebel steckt.
+  legeFreiHin(T) {
+    const p = T.huelle.position;
+    const kb = this.kollision;
+    const frei = (x, z, yaw) => {
+      for (const l of [-0.45, -0.2, 0.05, 0.3, 0.5]) {
+        for (const q of [-0.14, 0.14]) {
+          const px = x + Math.sin(yaw) * l + Math.cos(yaw) * q;
+          const pz = z + Math.cos(yaw) * l - Math.sin(yaw) * q;
+          if (kb.blockiert(px, pz, 0, 0.35, 0.05, 0.03)) return false;
+        }
+      }
+      return true;
+    };
+    for (const r of [0, 0.3, 0.6, 0.9, 1.2, 1.6]) {
+      for (let i = 0; i < (r === 0 ? 1 : 12); i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const x = p.x + Math.cos(a) * r;
+        const z = p.z + Math.sin(a) * r;
+        for (let k = 0; k < 8; k++) {
+          const yaw = T.huelle.rotation.y + (k * Math.PI) / 4;
+          if (frei(x, z, yaw)) {
+            p.set(x, 0, z);
+            T.huelle.rotation.y = yaw;
+            return;
+          }
+        }
+      }
+    }
   }
 
   // Das Kind weint, bis Mama es getroestet hat (hoechstens 25 s).
@@ -1058,12 +1103,14 @@ export class Spiel {
     T.traenen?.stop?.();
     T.traenen = this.fx?.traenen?.(T.modell, T.modus === 'wutanfall' ? 0.6 : 0.8);
     T.weinTakt = 0;
+    T.weintHoerbar = !!this.audio?.weinen?.(true);
     this.mamaKommt(T);
   }
 
   hoertAufZuWeinen(T) {
     T.weint = false;
     T.troester = false;
+    this.audio?.weinen?.(false);
     T.traenen?.stop?.();
     T.traenen = null;
     T.nerv = Math.min(T.nerv, 25);
@@ -1096,6 +1143,7 @@ export class Spiel {
     this.geheZu(M, k.x + dir.x, k.z + dir.z, {
       modus: 'troesten',
       rennen: true,
+      exakt: false,
       danach: () => {
         M.weg = null;
         M.modus = 'troesten';
@@ -1122,6 +1170,7 @@ export class Spiel {
     const tp = m.pos.clone();
     this.geheZu(M, tp.x, tp.z, {
       modus: 'tragen',
+      exakt: false,
       danach: () => {
         // Mili auf den Boden neben die Mutter setzen
         const p = M.huelle.position;
@@ -1159,6 +1208,7 @@ export class Spiel {
     T.t = merke;
     this.geheZu(T, o.x + dir.x, o.z + dir.z, {
       modus: 'schuetteln',
+      exakt: false,
       danach: () => {
         T.weg = null;
         T.modus = 'schuetteln';
@@ -1202,6 +1252,7 @@ export class Spiel {
     M.putztStink = s;
     this.geheZu(M, ziel[0], ziel[1], {
       modus: 'putzen',
+      exakt: false,
       danach: () => {
         M.weg = null;
         M.modus = 'putzen';
@@ -1260,7 +1311,7 @@ export class Spiel {
     M.modus = modus;
     const p = M.huelle.position;
     if (d2(p.x, p.z, m.pos.x, m.pos.z) < 0.75 && m.pos.y < 1.3 && m.zustand !== 'getragen') {
-      this.fangen(M, 'einsperren');
+      this.fangen(M, 'koerbchen');
     }
   }
 
@@ -1272,18 +1323,23 @@ export class Spiel {
     m.anim = 'getragen';
     M.istTragend = true;
     this.audio?.miau?.('kurz');
-    if (wohin === 'einsperren') {
-      this.hud.melde('Erwischt! Ab ins Klavierzimmer!', 2);
-      this.geheZu(M, 1.85, 4.75, {
+    if (wohin === 'koerbchen') {
+      // Erwischt: Mama traegt Mili zu ihrem Katzenhaus und setzt sie dort ab
+      this.hud.melde('Erwischt! Ab ins Körbchen!', 2);
+      this.geheZu(M, 6.3, 9.1, {
         modus: 'tragen',
+        exakt: false,
         danach: () => {
           M.istTragend = false;
-          m.pos.set(1.85, 0, 3.4);
+          m.pos.set(6.8, 0, 9.35);
+          m.yaw = Math.PI / 2;
           m.vy = 0;
           m.amBoden = true;
-          m.zustand = 'frei';
-          this.tuerZu = 25;
+          m.zustand = 'aktion';
+          m.anim = 'sitzen';
+          m.animTimer = 1.5;
           this.nerv(M, -25);
+          this.fx?.blase?.(M.modell, 'Bleib da!', M.hoehe + 0.25, 1.4);
           this.neueTaetigkeit(M, null);
         },
       });
@@ -1307,7 +1363,6 @@ export class Spiel {
     this.mili.visible = true;
     if (this.m.zustand === 'versteck' || this.m.zustand === 'kiste' || this.m.zustand === 'schoss') this.verlassePlatz(false);
     this.hud.melde('MAMA RASTET AUS!', 3);
-    this.tuerZu = Math.min(this.tuerZu, 0.01);
     M.dampf?.stop?.();
     M.dampf = this.fx?.wutDampf?.(M.modell, M.hoehe + 0.1);
     this.audio?.ausraster?.();
@@ -1335,6 +1390,7 @@ export class Spiel {
     m.anim = 'entsetzt';
     this.audio?.verloren?.();
     this.audio?.schnurren?.(false);
+    this.audio?.weinen?.(false);
     this.fx?.blase?.(this.mili, '!!!', 0.7, 3);
     let rekord = 0;
     try {
@@ -1348,32 +1404,8 @@ export class Spiel {
   }
 
   // ================================================================ Darstellung
-  baueTuer() {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.3, 0.06), new THREE.MeshStandardMaterial({ color: '#efe6d6', roughness: 0.7 }));
-    t.position.set(1.875, 0.65, 4.2);
-    t.castShadow = true;
-    t.visible = false;
-    this.extra.add(t);
-    return t;
-  }
-
   animieren(dt) {
     const m = this.m;
-    // Tuer des Klavierzimmers
-    if (this.tuerZu > 0) {
-      this.tuerZu -= dt;
-      if (!this.tuerCollider) {
-        this.tuerCollider = { poly: KLAVIERZIMMER_TUER, yMin: 0, yMax: 99, wand: true };
-        this.kollision.dynamisch.add(this.tuerCollider);
-      }
-      this.tuerMesh.visible = true;
-      if (this.tuerZu <= 0) {
-        this.kollision.dynamisch.delete(this.tuerCollider);
-        this.tuerCollider = null;
-        this.tuerMesh.visible = false;
-        this.hud.melde('Die Tür ist wieder offen', 1.5);
-      }
-    }
     // NPC-Koerper als Hindernis fuer Mili
     for (const N of Object.values(this.n)) {
       if (N.collider) this.kollision.dynamisch.delete(N.collider);

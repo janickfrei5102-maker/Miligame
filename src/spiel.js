@@ -456,6 +456,9 @@ export class Spiel {
         m.amBoden = true;
         this.audio?.schnurren?.(true);
         this.stoere(k.N, 6, 'schoss');
+        k.N.schossAnzahl = (k.N.schossAnzahl ?? 0) + 1;
+        this.haare(k.N, 4);
+        this.pruefeHaarBonus(k.N);
         break;
       }
       case 'trampeln':
@@ -523,6 +526,36 @@ export class Spiel {
     this.m.zustand = 'aktion';
     this.m.anim = anim;
     this.m.animTimer = dauer;
+  }
+
+  // Bonus: Wer oft auf dem Schoss sass (3-mal oder 12 Sekunden), hat die Kleider voller Katzenhaare
+  pruefeHaarBonus(N) {
+    if (N.haarBonus || !((N.schossAnzahl ?? 0) >= 3 || (N.schossZeit ?? 0) >= 12)) return;
+    N.haarBonus = true;
+    this.haare(N, 45);
+    this.gewinn(100, null, N.huelle.position);
+    this.hud.melde(`Bonus: ${N.key === 'mutter' ? 'Mama' : 'Kind'} hat die ganzen Kleider voll Haare!`, 3);
+    this.nerv(N, 12);
+    this.sprich(N, true);
+    this.fx?.blase?.(N.modell, 'Igitt, Haare!', N.hoehe + 0.25, 1.6);
+  }
+
+  // Cremefarbene Katzenhaare auf Brust und Schoss eines NPCs (bleiben fuer die ganze Runde)
+  haare(N, anzahl) {
+    if (!this.haarGeo) {
+      this.haarGeo = new THREE.CylinderGeometry(0.0025, 0.0025, 0.035, 3);
+      this.haarMat = [new THREE.MeshStandardMaterial({ color: '#f3e3cc', roughness: 1 }), new THREE.MeshStandardMaterial({ color: '#d9bf9f', roughness: 1 })];
+    }
+    const gross = N.key === 'mutter';
+    const brustY = gross ? [0.95, 1.2] : [0.38, 0.55];
+    const breite = gross ? 0.15 : 0.11;
+    const vorne = gross ? 0.12 : 0.11;
+    for (let i = 0; i < anzahl; i++) {
+      const h = new THREE.Mesh(this.haarGeo, this.haarMat[i % 2]);
+      h.position.set((this.r() - 0.5) * 2 * breite, brustY[0] + this.r() * (brustY[1] - brustY[0]), vorne + this.r() * 0.02);
+      h.rotation.set(this.r() * 3, this.r() * 3, this.r() * 3);
+      N.modell.add(h);
+    }
   }
 
   // Furz: kleine Stinkwolke, die von selbst verfliegt
@@ -638,6 +671,8 @@ export class Spiel {
       if (m.zustand === 'schoss' && m.ziel?.npc === N) {
         this.nerv(N, (N.key === 'mutter' ? 4 : 6) * dt);
         this.gewinn(4 * dt);
+        N.schossZeit = (N.schossZeit ?? 0) + dt;
+        this.pruefeHaarBonus(N);
         m.ziel.takt += dt;
         if (m.ziel.takt > 3.5) {
           m.ziel.takt = 0;

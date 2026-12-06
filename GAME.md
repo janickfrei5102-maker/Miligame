@@ -296,6 +296,8 @@ Sitzt ein NPC, ist das immer eine Gelegenheit zum Nerven, egal ob auf dem Sofa, 
 - **Sich anschmeissen:** Mili wirft sich gegen Beine und Hände, so dass der NPC nicht weitermachen kann.
 - **Ins Blickfeld:** vor den Fernseher, aufs Buch, auf die Tastatur, auf die Klaviertasten.
 
+**Bonus "Ganze Kleider voll Haare":** Mit jedem Mal auf dem Schoss bleiben ein paar cremefarbene Katzenhaare an den Kleidern hängen, man sieht sie auf der Brust. Wer dreimal auf denselben Schoss springt oder insgesamt 12 Sekunden darauf liegt, bekommt den Bonus: 100 Punkte, die Kleider sind voller Haare, und die Person ist zusätzlich genervt. Den Bonus gibt es pro Person einmal pro Runde.
+
 ### Essen
 
 Essen ist eine gemeinsame Tätigkeit: Die Mutter sitzt auf einem Stuhl am Esstisch, die Tochter im Hochstuhl daneben. Die Stühle kommen dafür vom Tisch herunter, der Tisch ist mit Tellern und Bechern gedeckt. Essen gibt es am Morgen und am Tag.

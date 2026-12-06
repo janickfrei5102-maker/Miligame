@@ -114,3 +114,11 @@ html, body {
 @media (min-width: 900px) {
   .hud-balken { grid-template-columns: repeat(4, 1fr); max-width: 760px; }
 }
+
+/* Tageszeit-Auswahl */
+.zeitwahl { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 10px; }
+.zeitwahl button {
+  font-family: inherit; font-weight: 700; font-size: 15px; color: var(--rand); cursor: pointer;
+  background: #fff; border: 2.5px solid var(--rand); border-radius: 999px; padding: 6px 11px;
+}
+.zeitwahl button.aktiv { background: var(--gelb); box-shadow: var(--schatten); transform: translateY(-1px); }

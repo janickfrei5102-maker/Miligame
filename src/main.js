@@ -88,7 +88,7 @@ function neueRunde() {
     auto?.position.set(3.95, 0, 6.95);
   }
   const seed = params.has('seed') ? Number(params.get('seed')) : Date.now();
-  const szene = waehleSzene({ seed, zeit: params.get('zeit') || undefined });
+  const szene = waehleSzene({ seed, zeit: gewaehlteZeit === 'zufall' ? undefined : gewaehlteZeit });
   const extra = new THREE.Group();
   extra.name = 'runde';
   scene.add(extra);
@@ -116,6 +116,35 @@ function neueRunde() {
   return szene;
 }
 
+// Tageszeit fuer die Runde: am Startbildschirm waehlbar, wird gemerkt
+const ZEIT_WAHL = [['morgen', '🌅 Morgen'], ['tag', '☀️ Tag'], ['abend', '🌆 Abend'], ['nacht', '🌙 Nacht'], ['zufall', '🎲 Zufall']];
+let gewaehlteZeit = params.get('zeit') || (() => {
+  try {
+    return localStorage.getItem('mili-zeit');
+  } catch (e) {
+    return null;
+  }
+})() || 'tag';
+
+function zeitWahl() {
+  return `<div class="zeitwahl">${ZEIT_WAHL.map(([k, t]) => `<button data-zeit="${k}" class="${k === gewaehlteZeit ? 'aktiv' : ''}">${t}</button>`).join('')}</div>`;
+}
+
+// Startkarte mit Tageszeit-Auswahl; ein Klick auf eine Tageszeit baut die Runde neu
+function zeigeStartKarte(titel, zusatz, knopf) {
+  const szene = neueRunde();
+  hud.zeigeStart({ titel, text: zusatz + zeitWahl() + beschreibe(szene) + (titel === 'Mili' ? HILFE : ''), knopf, onStart: starte });
+  document.querySelectorAll('.zeitwahl button').forEach((b) => b.addEventListener('click', () => {
+    gewaehlteZeit = b.dataset.zeit;
+    try {
+      localStorage.setItem('mili-zeit', gewaehlteZeit);
+    } catch (e) {
+      /* kein Speicher */
+    }
+    zeigeStartKarte(titel, zusatz, knopf);
+  }));
+}
+
 function beschreibe(szene) {
   return `<p><b>${ZEITEN[szene.zeit].name}.</b> Mama ${szene.mutter.name}, das Kind ${szene.tochter.name}.</p>`;
 }
@@ -138,11 +167,10 @@ function starte() {
 }
 
 function zeigeStart() {
-  const szene = neueRunde();
   laeuft = false;
   eingabe.sichtbar(false);
   hud.sichtbar(false);
-  hud.zeigeStart({ titel: 'Mili', text: beschreibe(szene) + HILFE, knopf: 'Los gehts!', onStart: starte });
+  zeigeStartKarte('Mili', '', 'Los gehts!');
 }
 
 function zeigeEnde({ punkte, rekord, neu }) {
@@ -154,10 +182,7 @@ function zeigeEnde({ punkte, rekord, neu }) {
       <p class="gross">★ ${punkte}</p>
       <p>${neu ? 'Neuer Rekord!' : `Rekord: ${rekord}`}</p>`,
     knopf: 'Nochmal',
-    onStart: () => {
-      const szene = neueRunde();
-      hud.zeigeStart({ titel: 'Neue Runde', text: beschreibe(szene), knopf: 'Los gehts!', onStart: starte });
-    },
+    onStart: () => zeigeStartKarte('Neue Runde', '', 'Los gehts!'),
   });
 }
 

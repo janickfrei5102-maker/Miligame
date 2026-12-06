@@ -187,6 +187,10 @@ export class Spiel {
     const st = this.eingabe.zustand;
     m.miauCd -= dt;
     m.animTimer -= dt;
+    if (m.zzz && !['schlafen', 'erschoepft'].includes(m.zustand)) {
+      m.zzz.stop?.();
+      m.zzz = null;
+    }
     if (m.landen > 0) m.landen -= dt;
 
     // ---- Balken
@@ -203,7 +207,7 @@ export class Spiel {
       m.zustand = 'erschoepft';
       m.timer = 6;
       this.hud.melde('Mili ist erschöpft eingeschlafen');
-      this.fx?.zzz?.(this.mili, 0.55);
+      m.zzz = this.fx?.zzz?.(this.mili, 0.55);
     }
     // ---- Kotdrang
     if (m.klo >= 100) {
@@ -487,7 +491,7 @@ export class Spiel {
       case 'schlafen':
         m.zustand = 'schlafen';
         m.ziel = k.s;
-        this.fx?.zzz?.(this.mili, 0.5);
+        m.zzz = this.fx?.zzz?.(this.mili, 0.5);
         break;
       default:
         if (m.miauCd <= 0) {
@@ -663,7 +667,9 @@ export class Spiel {
     M.jagdCd -= dt;
 
     // Wutanfall der Tochter
-    if (T.nerv >= 100 && T.modus !== 'wutanfall') this.wutanfall(T);
+    if (T.nerv >= 100 && T.modus !== 'wutanfall' && !T.weint) this.wutanfall(T);
+    // Weinendes Kind: Mama kommt, sobald sie frei ist
+    if (T.weint && !T.troester) this.mamaKommt(T);
   }
 
   istWach(N) {
@@ -734,6 +740,14 @@ export class Spiel {
   // ================================================================ NPC-Verhalten
   npcUpdate(N, dt) {
     N.timer -= dt;
+    if (N.zzz && !(N.modus === 'taetigkeit' && N.t?.schlaeft)) {
+      N.zzz.stop?.();
+      N.zzz = null;
+    }
+    if (N.dampf && !['jagen', 'tragen', 'rauswurf'].includes(N.modus)) {
+      N.dampf.stop?.();
+      N.dampf = null;
+    }
     if (N.reaktion) {
       N.reaktion.timer -= dt;
       if (N.reaktion.timer <= 0) N.reaktion = null;
@@ -776,12 +790,17 @@ export class Spiel {
         else if (N.timer <= 0) this.fertigGeputzt(N);
         break;
       case 'wutanfall':
-        if (N.timer <= 0) {
-          N.nerv = 40;
-          this.neueTaetigkeit(N, null);
-        }
+        if (N.timer <= 0) this.hoertAufZuWeinen(N);
+        break;
+      case 'troesten':
+        if (N.weg) this.folgeWeg(N, dt);
+        else if (N.timer <= 0) this.fertigGetroestet(N);
         break;
       case 'aufwachen':
+        if (N.key === 'tochter' && N.weint) {
+          if (N.timer <= 0) this.hoertAufZuWeinen(N);
+          break;
+        }
         if (N.timer <= 0) {
           if (N.key === 'mutter' && N.nerv >= 70) this.jagen(N);
           else this.nehmeEin(N, N.t, true);
@@ -850,7 +869,7 @@ export class Spiel {
     N.weg = null;
     N.dauer = rnd(this.r, 45, 90);
     N.nervSchlaf = 0;
-    if (t.schlaeft) this.fx?.zzz?.(N.modell, N.key === 'mutter' ? 0.9 : 0.7);
+    if (t.schlaeft && !N.zzz) N.zzz = this.fx?.zzz?.(N.modell, N.key === 'mutter' ? 0.9 : 0.7);
     this.lichtAktualisieren();
   }
 
@@ -957,7 +976,7 @@ export class Spiel {
     N.timer = 3.5;
     this.fx?.blase?.(N.modell, N.key === 'mutter' ? '#@!' : '😭', N.hoehe * 0.5 + 0.6, 1.5);
     if (N.key === 'tochter') {
-      this.fx?.traenen?.(N.modell, 0.8);
+      this.weinen(N);
       this.audio?.kreischen?.(0.8);
       this.nerv(this.n.mutter, 12);
       this.hud.melde('Das Kind ist aufgewacht und weint!', 2);
@@ -972,13 +991,78 @@ export class Spiel {
   wutanfall(T) {
     this.aufraeumen(T);
     T.modus = 'wutanfall';
-    T.timer = 6;
     T.weg = null;
-    this.fx?.traenen?.(T.modell, 0.6);
+    this.weinen(T);
     this.audio?.kreischen?.(1);
     this.hud.melde('WUTANFALL!', 2.5);
     this.gewinn(150, null, T.huelle.position);
     this.nerv(this.n.mutter, 20);
+  }
+
+  // Das Kind weint, bis Mama es getroestet hat (hoechstens 25 s).
+  weinen(T) {
+    T.weint = true;
+    T.timer = 25;
+    T.troester = false;
+    T.traenen?.stop?.();
+    T.traenen = this.fx?.traenen?.(T.modell, T.modus === 'wutanfall' ? 0.6 : 0.8);
+    this.mamaKommt(T);
+  }
+
+  hoertAufZuWeinen(T) {
+    T.weint = false;
+    T.troester = false;
+    T.traenen?.stop?.();
+    T.traenen = null;
+    T.nerv = Math.min(T.nerv, 25);
+    const M = this.n.mutter;
+    if (M.modus === 'troesten') this.fertigGetroestet(M, true);
+    // Zurueck ins Bett, wenn Schlafenszeit ist, sonst etwas Neues spielen
+    if (['abend', 'nacht'].includes(this.zeitKey)) this.neueTaetigkeit(T, TOCHTER.find((t) => t.id === 'schlafen'));
+    else this.neueTaetigkeit(T, null);
+  }
+
+  // Mama laesst alles stehen und geht zum weinenden Kind
+  mamaKommt(T) {
+    const M = this.n.mutter;
+    if (this.vorbei || T.troester) return;
+    if (['jagen', 'tragen', 'rauswurf', 'troesten'].includes(M.modus) || M.istTragend) return;
+    T.troester = true;
+    if (M.t?.schlaeft && M.modus === 'taetigkeit') {
+      this.fx?.blase?.(M.modell, '?!', M.hoehe * 0.5 + 0.6, 1.2);
+      this.nerv(M, 8);
+    }
+    M.vorTrost = M.t;
+    this.aufraeumen(M);
+    M.t = null;
+    const k = T.huelle.position;
+    const p = M.huelle.position;
+    const dir = new THREE.Vector3(p.x - k.x, 0, p.z - k.z);
+    if (dir.lengthSq() < 0.01) dir.set(1, 0, 0);
+    dir.normalize().multiplyScalar(0.6);
+    this.hud.melde('Mama kommt das Kind trösten', 2);
+    this.geheZu(M, k.x + dir.x, k.z + dir.z, {
+      modus: 'troesten',
+      rennen: true,
+      danach: () => {
+        M.weg = null;
+        M.modus = 'troesten';
+        M.timer = 4.5;
+        M.huelle.rotation.y = Math.atan2(k.x - M.huelle.position.x, k.z - M.huelle.position.z);
+        this.fx?.herzen?.(T.modell);
+      },
+    });
+    M.modus = 'troesten';
+  }
+
+  fertigGetroestet(M, vomKind = false) {
+    const T = this.n.tochter;
+    M.modus = 'warten';
+    if (!vomKind && T.weint) this.hoertAufZuWeinen(T);
+    const vorher = M.vorTrost;
+    M.vorTrost = null;
+    if (this.zeitKey === 'nacht') this.neueTaetigkeit(M, MUTTER.find((t) => t.id === 'schlafen'));
+    else this.neueTaetigkeit(M, vorher && !vorher.gemeinsam && vorher.zeiten.includes(this.zeitKey) ? vorher : null);
   }
 
   runterholen(M) {
@@ -1097,7 +1181,8 @@ export class Spiel {
     M.neuplanen = 0;
     M.jagdCd = 25;
     this.hud.melde('Mama ist wütend und jagt Mili!', 2);
-    this.fx?.wutDampf?.(M.modell, M.hoehe + 0.1);
+    M.dampf?.stop?.();
+    M.dampf = this.fx?.wutDampf?.(M.modell, M.hoehe + 0.1);
     this.audio?.schimpfen?.();
   }
 
@@ -1171,7 +1256,8 @@ export class Spiel {
     if (this.m.zustand === 'versteck' || this.m.zustand === 'kiste' || this.m.zustand === 'schoss') this.verlassePlatz(false);
     this.hud.melde('MAMA RASTET AUS!', 3);
     this.tuerZu = Math.min(this.tuerZu, 0.01);
-    this.fx?.wutDampf?.(M.modell, M.hoehe + 0.1);
+    M.dampf?.stop?.();
+    M.dampf = this.fx?.wutDampf?.(M.modell, M.hoehe + 0.1);
     this.audio?.ausraster?.();
     const m = this.m;
     // Mama holt Mili, egal wo sie ist
@@ -1316,6 +1402,10 @@ export class Spiel {
     if (N.modus === 'putzen' && !N.weg) {
       zustand = 'putzen';
       gesicht = 'ekel';
+    }
+    if (N.modus === 'troesten') {
+      zustand = N.weg ? (N.laeuft > 0 ? 'rennen' : 'stehen') : 'knien';
+      gesicht = N.weg ? 'erschrocken' : 'froh';
     }
     if (N.modus === 'wutanfall') {
       zustand = 'wutanfall';

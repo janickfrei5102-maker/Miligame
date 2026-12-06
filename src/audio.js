@@ -119,7 +119,12 @@ export function createAudio(opts = {}) {
     kurz: ['miau-kurz'],
     lang: ['miau-lang'],
     serie: ['miau-serie'],
+    // Echte Stimmen der Familie (sounds/stimmen). Neue Aufnahmen einfach hier eintragen.
+    mutterSchimpft: ['stimmen/mutter-mili-1', 'stimmen/mutter-mili-2'],
+    kindJammert: ['stimmen/kind-jammert-1'],
   };
+  const STIMMEN = new Set(['mutterSchimpft', 'kindJammert']);
+  const laeuftStimme = {};
   const puffer = {};
   let samplesGeladen = null;
   function ladeSamples() {
@@ -142,13 +147,24 @@ export function createAudio(opts = {}) {
     letzteAufnahme = name;
     const src = ctx.createBufferSource();
     src.buffer = puffer[name];
-    src.playbackRate.value = rand(0.94, 1.04);
+    src.playbackRate.value = STIMMEN.has(art) ? 1 : rand(0.94, 1.04);
     const g = ctx.createGain();
-    g.gain.value = art === 'kurz' ? 1.0 : 1.35;
+    g.gain.value = STIMMEN.has(art) ? 1.25 : art === 'kurz' ? 1.0 : 1.35;
     src.connect(g);
     g.connect(sfx);
     src.start(jetzt());
     return { stop: () => { try { src.stop(); } catch (e) { /* schon fertig */ } }, dauer: src.buffer.duration };
+  }
+
+  // Aufnahme einer Person abspielen. Gibt null zurueck, wenn keine Aufnahme da ist
+  // oder dieselbe Person gerade noch spricht (dann soll der Aufrufer nichts anderes abspielen).
+  function stimme(art) {
+    if (!bereit()) return null;
+    const bis = laeuftStimme[art] ?? 0;
+    if (ctx.currentTime < bis) return { laeuft: true };
+    const a = spieleAufnahme(art);
+    if (a) laeuftStimme[art] = ctx.currentTime + a.dauer + 1.5;
+    return a;
   }
 
   function miau(art = 'normal') {
@@ -251,6 +267,7 @@ export function createAudio(opts = {}) {
   // ------------------------------------------------ Kind
 
   function kreischen() {
+    if (stimme('kindJammert')) return;
     if (!bereit()) return;
     const t = jetzt();
     // "WAAAH-aaah!" zwei Silben, wackelnde Tonhoehe, nicht zu schrill
@@ -286,6 +303,7 @@ export function createAudio(opts = {}) {
   }
 
   function schimpfen() {
+    if (stimme('mutterSchimpft')) return;
     if (!bereit()) return;
     const t = jetzt();
     const ende = brabbeln({ t, silben: 7 + Math.floor(Math.random() * 4), basis: 260, spanne: 4, kontur: 3, vol: 0.2 });
@@ -525,7 +543,7 @@ export function createAudio(opts = {}) {
 
   return {
     unlock,
-    miau: sicher(miau), schnurren: sicher(schnurren), krach: sicher(krach), plopp: sicher(plopp),
+    miau: sicher(miau), stimme: sicher(stimme), schnurren: sicher(schnurren), krach: sicher(krach), plopp: sicher(plopp),
     sprung: sicher(sprung), kreischen: sicher(kreischen), kichern: sicher(kichern),
     schimpfen: sicher(schimpfen), seufzen: sicher(seufzen), ausraster: sicher(ausraster),
     kacken: sicher(kacken), stinkt: sicher(stinkt), punkte: sicher(punkte), verloren: sicher(verloren),

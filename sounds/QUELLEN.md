@@ -10,3 +10,14 @@ Alle Miau-Aufnahmen stammen von Wikimedia Commons und sind gemeinfrei (Public Do
 | miau-fordernd.mp3, miau-kurz.mp3, miau-serie.mp3 | [GettingOutImpatient.ogg](https://commons.wikimedia.org/wiki/File:GettingOutImpatient.ogg) | Public Domain |
 
 Alle anderen Geräusche und die Musik werden im Browser mit der Web Audio API erzeugt.
+
+## Stimmen der Familie (`stimmen/`)
+
+Eigene Aufnahmen, geschnitten und auf gleiche Lautstärke gebracht.
+
+| Datei | Inhalt | Wird gespielt |
+|---|---|---|
+| stimmen/mutter-mili-1.mp3, stimmen/mutter-mili-2.mp3 | Mama ruft "Mili!" | wenn Mama schimpft |
+| stimmen/kind-jammert-1.mp3 | Das Kind jammert | wenn das Kind sich ärgert, weint oder einen Wutanfall hat |
+
+Neue Aufnahmen kommen nach `sounds/stimmen/` und werden in `src/audio.js` bei `SAMPLES` eingetragen (`mutterSchimpft`, `kindJammert` oder eine neue Gruppe).

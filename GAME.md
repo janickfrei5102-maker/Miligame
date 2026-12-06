@@ -307,6 +307,14 @@ Beim Essen sitzen beide NPCs gleichzeitig, das ist die beste Gelegenheit der Run
 - Becher, Besteck und Essen herunterwerfen
 - auf den Schoss der Mutter sitzen und von dort auf den Tisch steigen
 
+### Wenn das Kind weint
+
+Weint das Kind, weil Mili es geweckt hat oder weil es einen Wutanfall hat, lässt Mama alles stehen und eilt zu ihm. Nachts steht sie dafür sogar auf. Sie kniet sich zum Kind und tröstet es, bis es sich beruhigt. Danach schläft das Kind wieder ein oder spielt weiter, und Mama geht zurück zu dem, was sie vorher gemacht hat. Ist Mama gerade mit Mili beschäftigt, zum Beispiel beim Jagen, kommt sie, sobald sie frei ist. Das Weinen nervt Mama zusätzlich.
+
+### Echte Stimmen
+
+Mama und das Kind sprechen mit echten Aufnahmen der Familie (`sounds/stimmen/`). Wenn Mama Mili zusammenschimpft, ruft sie "Mili!". Wenn das Kind sich ärgert oder weint, jammert es. Dieselbe Person spricht nie zweimal gleichzeitig; zwischen zwei Aufnahmen liegt eine kurze Pause. Weitere Aufnahmen kommen dazu.
+
 ### Katzenklo: Milis Geheimwaffe
 
 Mili muss regelmässig aufs Katzenklo im Klavierzimmer. Ein Kotdrang-Balken füllt sich langsam. Ist er voll, muss Mili zum Katzenklo.

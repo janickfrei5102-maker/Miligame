@@ -50,6 +50,9 @@ const MUTTER_VERBOTEN = [
 const KLAVIERZIMMER_TUER = [[1.45, 4.12], [2.3, 4.12], [2.3, 4.3], [1.45, 4.3]];
 const EINGANG = { x: 0.35, z: 4.9 };
 
+// Stoerungen, bei denen Mama schimpft bzw. das Kind jammert (nicht beim blossen Miauen)
+const GEZIELT = new Set(['schoss', 'trampeln', 'anschmeissen', 'turm', 'blick']);
+
 const SITZ_ZUSTAENDE = new Set(['sitzen', 'essen', 'waesche', 'fernsehen', 'buch', 'arbeiten', 'klavier']);
 
 function rnd(r, a, b) {
@@ -571,15 +574,23 @@ export class Spiel {
     if (N.modus === 'wutanfall' || N.modus === 'rauswurf') return;
     this.nerv(N, menge);
     this.gewinn(menge);
+    if (GEZIELT.has(art) && !(N.t?.schlaeft && N.modus === 'taetigkeit')) this.sprich(N);
     if (N.modus === 'taetigkeit' && !N.t?.schlaeft) {
       const z = N.key === 'mutter' ? (N.nerv > 40 ? 'genervt' : 'verscheuchen') : 'verscheuchen';
       if (!N.reaktion || N.reaktion.timer < 0.3) {
         N.reaktion = { zustand: art === 'schoss' ? 'wegschieben' : z, timer: 1.3 };
-        if (N.key === 'mutter') this.audio?.schimpfen?.();
-        else this.audio?.kreischen?.(0.4);
         this.fx?.blase?.(N.modell, N.key === 'mutter' ? (N.nerv > 60 ? '#@!' : '!') : '!!', N.hoehe + 0.25, 1.0);
       }
     }
+  }
+
+  // Stimme eines NPCs (echte Aufnahmen). Nur bei gezieltem Nerven, hoechstens alle paar Sekunden
+  // pro Person; dass nie Mama und Kind gleichzeitig sprechen, regelt audio.js.
+  sprich(N, wichtig = false) {
+    if ((N.stimmeAb ?? 0) > this.zeit && !wichtig) return;
+    N.stimmeAb = this.zeit + 6;
+    if (N.key === 'mutter') this.audio?.schimpfen?.();
+    else this.audio?.kreischen?.(0.5);
   }
 
   // Laufende Stoerungen (Blickfeld, Schoss, verbotene Plaetze, Schlafende)
@@ -927,7 +938,7 @@ export class Spiel {
         if (!N.reaktion) {
           N.reaktion = { zustand: N.key === 'mutter' ? 'genervt' : 'verscheuchen', timer: 1.0 };
           this.fx?.blase?.(N.modell, N.key === 'mutter' ? 'Mili!!' : '!!', N.hoehe + 0.25, 1.0);
-          if (N.key === 'mutter') this.audio?.schimpfen?.();
+          this.sprich(N);
         }
         if (N.blockiert > 2.5) {
           const [wx, wz] = N.wegZiel;
@@ -988,7 +999,7 @@ export class Spiel {
       this.hud.melde('Das Kind ist aufgewacht und weint!', 2);
       this.gewinn(20);
     } else {
-      this.audio?.schimpfen?.();
+      this.sprich(N, true);
       this.hud.melde('Mama ist aufgewacht!', 2);
       this.gewinn(20);
     }
@@ -1095,7 +1106,7 @@ export class Spiel {
           this.nerv(M, 6);
           this.gewinn(6);
           M.reaktion = { zustand: 'genervt', timer: 1.5 };
-          this.audio?.schimpfen?.();
+          this.sprich(M, true);
           this.fx?.blase?.(M.modell, 'Runter da!', M.hoehe + 0.25, 1.4);
         }
         this.neueTaetigkeit(M, M.t?.gemeinsam ? M.t : M.t);
@@ -1107,7 +1118,7 @@ export class Spiel {
     const p = T.huelle.position;
     const dir = new THREE.Vector3(p.x - o.x, 0, p.z - o.z).normalize().multiplyScalar(0.55);
     this.fx?.blase?.(T.modell, 'Nein!!', T.hoehe + 0.25, 1.2);
-    this.audio?.kreischen?.(0.5);
+    this.sprich(T, true);
     const merke = T.t;
     this.aufraeumen(T);
     T.t = merke;
@@ -1189,7 +1200,7 @@ export class Spiel {
     this.hud.melde('Mama ist wütend und jagt Mili!', 2);
     M.dampf?.stop?.();
     M.dampf = this.fx?.wutDampf?.(M.modell, M.hoehe + 0.1);
-    this.audio?.schimpfen?.();
+    this.sprich(M, true);
   }
 
   jagenUpdate(M, dt) {

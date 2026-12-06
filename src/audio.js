@@ -125,7 +125,7 @@ export function createAudio(opts = {}) {
     kindWeint: ['stimmen/kind-weint-1'],
   };
   const STIMMEN = new Set(['mutterSchimpft', 'kindJammert', 'kindWeint']);
-  const laeuftStimme = {};
+  let stimmeBis = 0; // Nie zwei Stimmen gleichzeitig, egal ob Mama oder Kind
   const puffer = {};
   let samplesGeladen = null;
   function ladeSamples() {
@@ -161,10 +161,9 @@ export function createAudio(opts = {}) {
   // oder dieselbe Person gerade noch spricht (dann soll der Aufrufer nichts anderes abspielen).
   function stimme(art) {
     if (!bereit()) return null;
-    const bis = laeuftStimme[art] ?? 0;
-    if (ctx.currentTime < bis) return { laeuft: true };
+    if (ctx.currentTime < stimmeBis) return { laeuft: true };
     const a = spieleAufnahme(art);
-    if (a) laeuftStimme[art] = ctx.currentTime + a.dauer + 1.5;
+    if (a) stimmeBis = ctx.currentTime + a.dauer + 1.5;
     return a;
   }
 

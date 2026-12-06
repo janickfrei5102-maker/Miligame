@@ -122,8 +122,9 @@ export function createAudio(opts = {}) {
     // Echte Stimmen der Familie (sounds/stimmen). Neue Aufnahmen einfach hier eintragen.
     mutterSchimpft: ['stimmen/mutter-mili-1', 'stimmen/mutter-mili-2'],
     kindJammert: ['stimmen/kind-jammert-1'],
+    kindWeint: ['stimmen/kind-weint-1'],
   };
-  const STIMMEN = new Set(['mutterSchimpft', 'kindJammert']);
+  const STIMMEN = new Set(['mutterSchimpft', 'kindJammert', 'kindWeint']);
   const laeuftStimme = {};
   const puffer = {};
   let samplesGeladen = null;

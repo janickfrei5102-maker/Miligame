@@ -18,6 +18,7 @@ Eigene Aufnahmen, geschnitten und auf gleiche Lautstärke gebracht.
 | Datei | Inhalt | Wird gespielt |
 |---|---|---|
 | stimmen/mutter-mili-1.mp3, stimmen/mutter-mili-2.mp3 | Mama ruft "Mili!" | wenn Mama schimpft |
-| stimmen/kind-jammert-1.mp3 | Das Kind jammert | wenn das Kind sich ärgert, weint oder einen Wutanfall hat |
+| stimmen/kind-jammert-1.mp3 | Das Kind jammert | wenn das Kind sich ärgert oder Mili verscheucht |
+| stimmen/kind-weint-1.mp3 | Das Kind weint | solange das Kind weint (geweckt oder Wutanfall), bis Mama es getröstet hat |
 
-Neue Aufnahmen kommen nach `sounds/stimmen/` und werden in `src/audio.js` bei `SAMPLES` eingetragen (`mutterSchimpft`, `kindJammert` oder eine neue Gruppe).
+Neue Aufnahmen kommen nach `sounds/stimmen/` und werden in `src/audio.js` bei `SAMPLES` eingetragen (`mutterSchimpft`, `kindJammert`, `kindWeint` oder eine neue Gruppe).

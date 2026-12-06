@@ -313,7 +313,7 @@ Weint das Kind, weil Mili es geweckt hat oder weil es einen Wutanfall hat, läss
 
 ### Echte Stimmen
 
-Mama und das Kind sprechen mit echten Aufnahmen der Familie (`sounds/stimmen/`). Wenn Mama Mili zusammenschimpft, ruft sie "Mili!". Wenn das Kind sich ärgert oder weint, jammert es. Dieselbe Person spricht nie zweimal gleichzeitig; zwischen zwei Aufnahmen liegt eine kurze Pause. Weitere Aufnahmen kommen dazu.
+Mama und das Kind sprechen mit echten Aufnahmen der Familie (`sounds/stimmen/`). Wenn Mama Mili zusammenschimpft, ruft sie "Mili!". Wenn das Kind sich ärgert, jammert es. Wenn es weint, hört man es immer wieder weinen, bis Mama es getröstet hat. Dieselbe Person spricht nie zweimal gleichzeitig; zwischen zwei Aufnahmen liegt eine kurze Pause. Weitere Aufnahmen kommen dazu.
 
 ### Katzenklo: Milis Geheimwaffe
 

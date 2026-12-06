@@ -668,8 +668,15 @@ export class Spiel {
 
     // Wutanfall der Tochter
     if (T.nerv >= 100 && T.modus !== 'wutanfall' && !T.weint) this.wutanfall(T);
-    // Weinendes Kind: Mama kommt, sobald sie frei ist
+    // Weinendes Kind: Mama kommt, sobald sie frei ist. Das Weinen ist immer wieder zu hoeren.
     if (T.weint && !T.troester) this.mamaKommt(T);
+    if (T.weint) {
+      T.weinTakt -= dt;
+      if (T.weinTakt <= 0) {
+        T.weinTakt = 4;
+        if (!this.audio?.stimme?.('kindWeint')) this.audio?.kreischen?.(1);
+      }
+    }
   }
 
   istWach(N) {
@@ -977,7 +984,6 @@ export class Spiel {
     this.fx?.blase?.(N.modell, N.key === 'mutter' ? '#@!' : '😭', N.hoehe * 0.5 + 0.6, 1.5);
     if (N.key === 'tochter') {
       this.weinen(N);
-      this.audio?.kreischen?.(0.8);
       this.nerv(this.n.mutter, 12);
       this.hud.melde('Das Kind ist aufgewacht und weint!', 2);
       this.gewinn(20);
@@ -993,7 +999,6 @@ export class Spiel {
     T.modus = 'wutanfall';
     T.weg = null;
     this.weinen(T);
-    this.audio?.kreischen?.(1);
     this.hud.melde('WUTANFALL!', 2.5);
     this.gewinn(150, null, T.huelle.position);
     this.nerv(this.n.mutter, 20);
@@ -1006,6 +1011,7 @@ export class Spiel {
     T.troester = false;
     T.traenen?.stop?.();
     T.traenen = this.fx?.traenen?.(T.modell, T.modus === 'wutanfall' ? 0.6 : 0.8);
+    T.weinTakt = 0;
     this.mamaKommt(T);
   }
 
